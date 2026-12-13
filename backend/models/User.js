@@ -126,42 +126,6 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
-    savedDevices: [
-      {
-        serviceItem: {
-          type: mongoose.Schema.Types.ObjectId,
-          ref: 'ServiceItem',
-          required: true,
-        },
-        itemName: {
-          type: String,
-          required: true,
-          trim: true,
-        },
-        brandModel: {
-          type: String,
-          required: true,
-          trim: true,
-        },
-        serialNumber: {
-          type: String,
-          default: '',
-          trim: true,
-        },
-        warrantyUntil: {
-          type: Date,
-        },
-        notes: {
-          type: String,
-          default: '',
-          trim: true,
-        },
-        createdAt: {
-          type: Date,
-          default: Date.now,
-        },
-      },
-    ],
     resetPasswordToken: {
       type: String,
       select: false,

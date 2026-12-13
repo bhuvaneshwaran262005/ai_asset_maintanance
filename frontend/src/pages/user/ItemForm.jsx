@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft } from 'lucide-react';
 import api from '../../api/axios';
@@ -10,7 +10,6 @@ import { DEFAULT_ITEM_IMAGE, getItemImageUrl } from '../../utils/helpers';
 const ItemForm = () => {
   const { itemId } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
   const { user } = useAuth();
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -101,8 +100,6 @@ const ItemForm = () => {
         <OrderForm
           item={item}
           initialUser={user}
-          prefillModel={location.state?.prefillModel || ''}
-          prefillSpec={location.state?.prefillSpec || ''}
           onSubmit={handleCreateOrder}
           submitting={submitting}
         />

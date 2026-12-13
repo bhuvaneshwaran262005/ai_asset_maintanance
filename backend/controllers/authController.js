@@ -24,7 +24,6 @@ export const sanitizeUser = (user) => ({
   bio: user.bio,
   averageRating: user.averageRating,
   totalRatings: user.totalRatings,
-  savedDevices: user.savedDevices || [],
   createdAt: user.createdAt,
 });
 

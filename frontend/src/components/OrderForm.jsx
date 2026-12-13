@@ -1,18 +1,11 @@
 import { useState } from 'react';
 import MapView from './MapView';
 
-const OrderForm = ({
-  item,
-  initialUser,
-  prefillModel = '',
-  prefillSpec = '',
-  onSubmit,
-  submitting,
-}) => {
+const OrderForm = ({ item, initialUser, onSubmit, submitting }) => {
   const initialCoords = initialUser?.location?.coordinates || [77.209, 28.6139];
   const [form, setForm] = useState({
-    model: prefillModel,
-    specification: prefillSpec,
+    model: '',
+    specification: '',
     complaint: '',
     customerPhone: initialUser?.phone || '',
     alternatePhone: initialUser?.alternatePhone || '',
