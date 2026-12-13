@@ -1,24 +1,23 @@
-/**
- * Build CORS origin validator allowing configured CLIENT_URL(s) and,
- * in non-production environments, private LAN IPs for mobile/tablet testing.
- */
 const PRIVATE_LAN_REGEX =
   /^https?:\/\/(localhost|127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})(:\d+)?$/;
 
+const normalizeOrigin = (url) => url.trim().replace(/\/+$/, '');
+
 export const getCorsOptions = () => {
-  const configuredOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
+  const configured = process.env.CLIENT_URL || 'http://localhost:5173';
+  const allowedOrigins = new Set(
+    configured.split(',').map(normalizeOrigin).filter(Boolean)
+  );
 
   return {
     origin: (origin, callback) => {
-      // Allow server-to-server / curl / native mobile webviews with no Origin
+
       if (!origin) return callback(null, true);
-      if (configuredOrigins.includes(origin)) return callback(null, true);
+      const cleanOrigin = normalizeOrigin(origin);
+      if (allowedOrigins.has(cleanOrigin)) return callback(null, true);
       if (
         process.env.NODE_ENV !== 'production' &&
-        PRIVATE_LAN_REGEX.test(origin)
+        PRIVATE_LAN_REGEX.test(cleanOrigin)
       ) {
         return callback(null, true);
       }

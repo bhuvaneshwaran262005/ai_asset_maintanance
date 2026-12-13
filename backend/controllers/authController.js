@@ -3,9 +3,6 @@ import User from '../models/User.js';
 import ServiceItem from '../models/ServiceItem.js';
 import generateToken from '../utils/generateToken.js';
 
-/**
- * Shape safe user object without sensitive fields.
- */
 export const sanitizeUser = (user) => ({
   _id: user._id,
   name: user.name,
@@ -24,11 +21,6 @@ export const sanitizeUser = (user) => ({
   createdAt: user.createdAt,
 });
 
-/**
- * @desc    Register a new user, technician, or first-ever admin
- * @route   POST /api/auth/register
- * @access  Public
- */
 export const register = async (req, res, next) => {
   try {
     const {
@@ -53,7 +45,6 @@ export const register = async (req, res, next) => {
       });
     }
 
-    // First registered user in the database automatically becomes admin
     const userCount = await User.countDocuments();
     let assignedRole = 'user';
 
@@ -70,7 +61,6 @@ export const register = async (req, res, next) => {
       assignedRole = requestedRole === 'technician' ? 'technician' : 'user';
     }
 
-    // Validate GeoJSON location
     let geoLocation = { type: 'Point', coordinates: [0, 0] };
     if (
       location &&
@@ -94,7 +84,6 @@ export const register = async (req, res, next) => {
       });
     }
 
-    // Technicians must select at least one valid active service item
     let validatedItems = [];
     if (assignedRole === 'technician') {
       if (!Array.isArray(serviceItems) || serviceItems.length === 0) {
@@ -151,11 +140,6 @@ export const register = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Authenticate user and return JWT
- * @route   POST /api/auth/login
- * @access  Public
- */
 export const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
@@ -195,11 +179,6 @@ export const login = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get current authenticated user profile
- * @route   GET /api/auth/me
- * @access  Private
- */
 export const getMe = async (req, res) => {
   res.json({
     success: true,
@@ -208,11 +187,6 @@ export const getMe = async (req, res) => {
   });
 };
 
-/**
- * @desc    Generate password reset token (forgot-password flow)
- * @route   POST /api/auth/forgot-password
- * @access  Public
- */
 export const forgotPassword = async (req, res, next) => {
   try {
     const { email } = req.body;
@@ -236,19 +210,15 @@ export const forgotPassword = async (req, res, next) => {
 
     res.json({
       success: true,
-      message: 'Password reset token generated (valid for 15 minutes).',
-      data: process.env.NODE_ENV === 'production' ? null : { resetToken: rawToken },
+      message:
+        'If an account with that email exists, password reset instructions have been issued.',
+      data: null,
     });
   } catch (err) {
     next(err);
   }
 };
 
-/**
- * @desc    Reset password using token
- * @route   POST /api/auth/reset-password/:token
- * @access  Public
- */
 export const resetPassword = async (req, res, next) => {
   try {
     const hashedToken = crypto

@@ -52,9 +52,11 @@ const TechnicianRequests = () => {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Incoming Requests</h1>
+
         <p className="text-sm text-slate-500 mt-1">
           Tap OK to accept or Reject to dismiss — customer phone &amp; full address unlock immediately.
         </p>
+
       </div>
 
       {loading && incomingRequests.length === 0 ? (
@@ -66,16 +68,20 @@ const TechnicianRequests = () => {
             />
           ))}
         </div>
+
       ) : incomingRequests.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
           <BellOff className="w-10 h-10 text-slate-300 mx-auto" />
           <h3 className="mt-3 font-semibold text-slate-800">
             No incoming requests right now
           </h3>
+
           <p className="text-sm text-slate-500 mt-1">
             New requests matching your skills and radius will pop up here instantly.
           </p>
+
         </div>
+
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {incomingRequests.map((reqItem) => (
@@ -86,10 +92,13 @@ const TechnicianRequests = () => {
               onReject={handleReject}
               busy={busyId === reqItem._id}
             />
+
           ))}
         </div>
+
       )}
     </div>
+
   );
 };
 

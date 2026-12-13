@@ -48,13 +48,16 @@ const ItemForm = () => {
     return (
       <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center">
         <p className="text-slate-700 font-medium">Service item not found.</p>
+
         <Link
           to="/dashboard"
           className="inline-block mt-4 text-sm font-semibold text-brand-600"
         >
           Return to Dashboard
         </Link>
+
       </div>
+
     );
   }
 
@@ -75,14 +78,18 @@ const ItemForm = () => {
           <div className="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
             <Icon className="w-6 h-6" />
           </div>
+
           <div>
             <h1 className="text-xl font-bold text-slate-900">
               Book {item.name} Repair
             </h1>
+
             <p className="text-sm text-slate-500">
               {item.description || 'Fill in the device details and issue below'}
             </p>
+
           </div>
+
         </div>
 
         <OrderForm
@@ -91,8 +98,11 @@ const ItemForm = () => {
           onSubmit={handleCreateOrder}
           submitting={submitting}
         />
+
       </div>
+
     </div>
+
   );
 };
 

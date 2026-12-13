@@ -9,6 +9,7 @@ const Sidebar = ({ links, isOpen, onClose }) => {
           className="fixed inset-0 bg-slate-900/40 z-40 md:hidden"
           onClick={onClose}
         />
+
       )}
 
       <aside
@@ -18,6 +19,7 @@ const Sidebar = ({ links, isOpen, onClose }) => {
       >
         <div className="md:hidden flex items-center justify-between px-4 h-16 border-b border-slate-200">
           <span className="font-bold text-slate-800">Navigation</span>
+
           <button
             type="button"
             onClick={onClose}
@@ -25,6 +27,7 @@ const Sidebar = ({ links, isOpen, onClose }) => {
           >
             <X className="w-5 h-5" />
           </button>
+
         </div>
 
         <nav className="flex-1 p-3 lg:p-4 space-y-1 overflow-y-auto">
@@ -46,17 +49,23 @@ const Sidebar = ({ links, isOpen, onClose }) => {
               >
                 {Icon && <Icon className="w-4 h-4 flex-shrink-0" />}
                 <span className="flex-1">{item.label}</span>
+
                 {item.badge > 0 && (
                   <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-brand-600 text-white">
                     {item.badge}
                   </span>
+
                 )}
               </NavLink>
+
             );
           })}
         </nav>
+
       </aside>
+
     </>
+
   );
 };
 

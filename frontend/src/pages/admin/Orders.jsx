@@ -72,12 +72,13 @@ const AdminOrders = () => {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Orders Management</h1>
+
         <p className="text-sm text-slate-500 mt-1">
           Filter and inspect every service booking across the platform.
         </p>
+
       </div>
 
-      {/* Filters */}
       <div className="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         <div className="relative lg:col-span-2">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -96,13 +97,21 @@ const AdminOrders = () => {
           className="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none"
         >
           <option value="">All Statuses</option>
+
           <option value="pending">Pending</option>
+
           <option value="accepted">Accepted</option>
+
           <option value="reached">Reached</option>
+
           <option value="in_progress">In Progress</option>
+
           <option value="completed">Completed</option>
+
           <option value="cancelled">Cancelled</option>
+
           <option value="expired">Expired</option>
+
         </select>
 
         <select
@@ -113,10 +122,12 @@ const AdminOrders = () => {
           className="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none"
         >
           <option value="">All Items</option>
+
           {items.map((item) => (
             <option key={item._id} value={item._id}>
               {item.name}
             </option>
+
           ))}
         </select>
 
@@ -128,10 +139,12 @@ const AdminOrders = () => {
           className="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none"
         >
           <option value="">All Technicians</option>
+
           {technicians.map((t) => (
             <option key={t._id} value={t._id}>
               {t.name}
             </option>
+
           ))}
         </select>
 
@@ -153,15 +166,17 @@ const AdminOrders = () => {
             title="End date"
           />
         </div>
+
       </div>
 
-      {/* Mobile Cards + Tablet/Desktop Table */}
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
         <div className="md:hidden divide-y divide-slate-100">
           {loading ? (
             <p className="p-6 text-center text-sm text-slate-400">Loading orders...</p>
+
           ) : orders.length === 0 ? (
             <p className="p-6 text-center text-sm text-slate-400">No orders found.</p>
+
           ) : (
             orders.map((ord) => {
               const st = STATUS_STYLES[ord.status] || STATUS_STYLES.pending;
@@ -172,23 +187,30 @@ const AdminOrders = () => {
                       <p className="font-semibold text-slate-900">
                         {ord.itemName} — {ord.model}
                       </p>
+
                       <p className="text-xs text-slate-500">
                         {ord.user?.name || 'N/A'} • Tech: {ord.technician?.name || 'Unassigned'}
                       </p>
+
                     </div>
+
                     <span
                       className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${st.bg}`}
                     >
                       {st.label}
                     </span>
+
                   </div>
+
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
                     <span className="text-slate-400">{formatDateTime(ord.createdAt)}</span>
+
                     <div className="flex items-center gap-2">
                       {ord.amount > 0 && (
                         <span className="font-bold text-emerald-700">
                           {formatCurrency(ord.amount)}
                         </span>
+
                       )}
                       <button
                         type="button"
@@ -197,9 +219,13 @@ const AdminOrders = () => {
                       >
                         <Eye className="w-4 h-4" />
                       </button>
+
                     </div>
+
                   </div>
+
                 </div>
+
               );
             })
           )}
@@ -210,27 +236,40 @@ const AdminOrders = () => {
             <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
               <tr>
                 <th className="px-4 py-3">Item &amp; Model</th>
+
                 <th className="px-4 py-3">Customer</th>
+
                 <th className="px-4 py-3">Technician</th>
+
                 <th className="px-4 py-3">Status</th>
+
                 <th className="px-4 py-3">Amount</th>
+
                 <th className="px-4 py-3">Created</th>
+
                 <th className="px-4 py-3 text-right">Detail</th>
+
               </tr>
+
             </thead>
+
             <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
                   <td colSpan="7" className="px-4 py-8 text-center text-slate-400">
                     Loading orders...
                   </td>
+
                 </tr>
+
               ) : orders.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="px-4 py-8 text-center text-slate-400">
                     No orders found.
                   </td>
+
                 </tr>
+
               ) : (
                 orders.map((ord) => {
                   const st = STATUS_STYLES[ord.status] || STATUS_STYLES.pending;
@@ -240,30 +279,42 @@ const AdminOrders = () => {
                         <p className="font-semibold text-slate-900">
                           {ord.itemName}
                         </p>
+
                         <p className="text-xs text-slate-500">{ord.model}</p>
+
                       </td>
+
                       <td className="px-4 py-3">
                         <p className="text-slate-800">{ord.user?.name || 'N/A'}</p>
+
                         <p className="text-xs text-slate-500">{ord.customerPhone}</p>
+
                       </td>
+
                       <td className="px-4 py-3 text-slate-700">
                         {ord.technician?.name || (
                           <span className="text-xs text-slate-400">Unassigned</span>
+
                         )}
                       </td>
+
                       <td className="px-4 py-3">
                         <span
                           className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${st.bg}`}
                         >
                           {st.label}
                         </span>
+
                       </td>
+
                       <td className="px-4 py-3 font-semibold text-slate-900">
                         {ord.amount > 0 ? formatCurrency(ord.amount) : '—'}
                       </td>
+
                       <td className="px-4 py-3 text-xs text-slate-500">
                         {formatDateTime(ord.createdAt)}
                       </td>
+
                       <td className="px-4 py-3 text-right">
                         <button
                           type="button"
@@ -272,19 +323,25 @@ const AdminOrders = () => {
                         >
                           <Eye className="w-4 h-4" />
                         </button>
+
                       </td>
+
                     </tr>
+
                   );
                 })
               )}
             </tbody>
+
           </table>
+
         </div>
 
         <div className="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
           <span>
             Page {pagination.page} of {pagination.pages} ({pagination.total} total)
           </span>
+
           <div className="space-x-2">
             <button
               type="button"
@@ -294,6 +351,7 @@ const AdminOrders = () => {
             >
               Prev
             </button>
+
             <button
               type="button"
               disabled={pagination.page >= pagination.pages}
@@ -302,11 +360,13 @@ const AdminOrders = () => {
             >
               Next
             </button>
+
           </div>
+
         </div>
+
       </div>
 
-      {/* Full Order Detail Modal */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl space-y-4 max-h-[85vh] overflow-y-auto">
@@ -314,6 +374,7 @@ const AdminOrders = () => {
               <h3 className="font-bold text-slate-900">
                 Order #{selectedOrder._id.slice(-8).toUpperCase()}
               </h3>
+
               <button
                 type="button"
                 onClick={() => setSelectedOrder(null)}
@@ -321,57 +382,82 @@ const AdminOrders = () => {
               >
                 <X className="w-4 h-4" />
               </button>
+
             </div>
+
             <div className="text-sm space-y-2">
               <p>
                 <span className="font-semibold">Item:</span>{' '}
+
                 {selectedOrder.itemName} ({selectedOrder.model})
               </p>
+
               {selectedOrder.specification && (
                 <p>
                   <span className="font-semibold">Specs:</span>{' '}
+
                   {selectedOrder.specification}
                 </p>
+
               )}
               <p>
                 <span className="font-semibold">Complaint:</span>{' '}
+
                 {selectedOrder.complaint}
               </p>
+
               <p>
                 <span className="font-semibold">Customer:</span>{' '}
+
                 {selectedOrder.user?.name} • {selectedOrder.customerPhone}
               </p>
+
               <p>
                 <span className="font-semibold">Address:</span>{' '}
+
                 {selectedOrder.customerAddress}
               </p>
+
               <p>
                 <span className="font-semibold">Technician:</span>{' '}
+
                 {selectedOrder.technician?.name || 'Unassigned'}
               </p>
+
               <p>
                 <span className="font-semibold">Payment:</span>{' '}
+
                 {selectedOrder.amount > 0
                   ? `${formatCurrency(selectedOrder.amount)} (${selectedOrder.paymentMethod?.toUpperCase()})`
                   : 'Unpaid'}
               </p>
+
               {selectedOrder.serviceNotes && (
                 <p>
                   <span className="font-semibold">Service Notes:</span>{' '}
+
                   {selectedOrder.serviceNotes}
                 </p>
+
               )}
               {selectedOrder.review && (
                 <p>
                   <span className="font-semibold">Customer Review:</span>{' '}
+
                   {selectedOrder.rating}/5 — &ldquo;{selectedOrder.review}&rdquo;
+
                 </p>
+
               )}
             </div>
+
           </div>
+
         </div>
+
       )}
     </div>
+
   );
 };
 

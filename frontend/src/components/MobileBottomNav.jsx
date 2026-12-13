@@ -1,10 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { MoreHorizontal } from 'lucide-react';
 
-/**
- * Fixed bottom tab bar for mobile phones (< md).
- * Shows up to 4 primary routes and a "More" trigger when additional routes exist.
- */
 const MobileBottomNav = ({ links, onOpenMore }) => {
   const hasOverflow = links.length > 4;
   const primaryLinks = hasOverflow ? links.slice(0, 4) : links;
@@ -32,7 +28,9 @@ const MobileBottomNav = ({ links, onOpenMore }) => {
             >
               {Icon && <Icon className="w-5 h-5" />}
               <span className="truncate max-w-[72px]">{item.label}</span>
+
             </NavLink>
+
           );
         })}
 
@@ -44,10 +42,14 @@ const MobileBottomNav = ({ links, onOpenMore }) => {
           >
             <MoreHorizontal className="w-5 h-5" />
             <span>More</span>
+
           </button>
+
         )}
       </div>
+
     </nav>
+
   );
 };
 

@@ -1,8 +1,5 @@
 import { validationResult } from 'express-validator';
 
-/**
- * Middleware to check express-validator results and return 400 on error.
- */
 export const validate = (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {

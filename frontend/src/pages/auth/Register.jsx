@@ -47,7 +47,7 @@ const Register = () => {
           }));
         },
         () => {
-          // User can pick manually on the map
+
         }
       );
     }
@@ -120,17 +120,20 @@ const Register = () => {
           <div className="w-11 h-11 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow">
             <Wrench className="w-6 h-6" />
           </div>
+
           <div>
             <h1 className="text-xl font-bold text-slate-900">
               Create your Asset Management account
             </h1>
+
             <p className="text-xs text-slate-500">
               First registered account automatically becomes platform Admin
             </p>
+
           </div>
+
         </div>
 
-        {/* Role Selector */}
         <div className="grid grid-cols-2 gap-3 mb-6">
           <button
             type="button"
@@ -144,8 +147,11 @@ const Register = () => {
             <User className="w-5 h-5 flex-shrink-0" />
             <div>
               <p className="font-semibold text-sm">Customer</p>
+
               <p className="text-xs opacity-75">Book electronics repairs</p>
+
             </div>
+
           </button>
 
           <button
@@ -160,9 +166,13 @@ const Register = () => {
             <Briefcase className="w-5 h-5 flex-shrink-0" />
             <div>
               <p className="font-semibold text-sm">Technician</p>
+
               <p className="text-xs opacity-75">Accept &amp; fulfill repairs</p>
+
             </div>
+
           </button>
+
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -171,6 +181,7 @@ const Register = () => {
               <label className="block text-sm font-medium text-slate-700 mb-1">
                 Full Name
               </label>
+
               <input
                 type="text"
                 value={form.name}
@@ -179,6 +190,7 @@ const Register = () => {
               />
               {errors.name && (
                 <p className="text-xs text-rose-600 mt-1">{errors.name}</p>
+
               )}
             </div>
 
@@ -186,6 +198,7 @@ const Register = () => {
               <label className="block text-sm font-medium text-slate-700 mb-1">
                 Email Address
               </label>
+
               <input
                 type="email"
                 value={form.email}
@@ -194,8 +207,10 @@ const Register = () => {
               />
               {errors.email && (
                 <p className="text-xs text-rose-600 mt-1">{errors.email}</p>
+
               )}
             </div>
+
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -203,6 +218,7 @@ const Register = () => {
               <label className="block text-sm font-medium text-slate-700 mb-1">
                 Password
               </label>
+
               <input
                 type="password"
                 value={form.password}
@@ -212,6 +228,7 @@ const Register = () => {
               />
               {errors.password && (
                 <p className="text-xs text-rose-600 mt-1">{errors.password}</p>
+
               )}
             </div>
 
@@ -219,6 +236,7 @@ const Register = () => {
               <label className="block text-sm font-medium text-slate-700 mb-1">
                 Phone Number
               </label>
+
               <input
                 type="text"
                 value={form.phone}
@@ -227,14 +245,17 @@ const Register = () => {
               />
               {errors.phone && (
                 <p className="text-xs text-rose-600 mt-1">{errors.phone}</p>
+
               )}
             </div>
+
           </div>
 
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
               Address
             </label>
+
             <input
               type="text"
               value={form.address}
@@ -244,6 +265,7 @@ const Register = () => {
             />
             {errors.address && (
               <p className="text-xs text-rose-600 mt-1">{errors.address}</p>
+
             )}
           </div>
 
@@ -252,11 +274,14 @@ const Register = () => {
               <div>
                 <label className="block text-sm font-semibold text-slate-800 mb-2">
                   Electronics Items You Repair <span className="text-rose-500">*</span>
+
                 </label>
+
                 {items.length === 0 ? (
                   <p className="text-xs text-amber-700">
                     No active service items found. Ask admin to run seed script.
                   </p>
+
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {items.map((item) => {
@@ -274,12 +299,15 @@ const Register = () => {
                         >
                           {item.name}
                         </button>
+
                       );
                     })}
                   </div>
+
                 )}
                 {errors.serviceItems && (
                   <p className="text-xs text-rose-600 mt-1">{errors.serviceItems}</p>
+
                 )}
               </div>
 
@@ -288,6 +316,7 @@ const Register = () => {
                   <label className="block text-sm font-medium text-slate-700 mb-1">
                     Experience (Years)
                   </label>
+
                   <input
                     type="number"
                     min="0"
@@ -299,10 +328,12 @@ const Register = () => {
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white outline-none"
                   />
                 </div>
+
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">
                     Short Bio
                   </label>
+
                   <input
                     type="text"
                     value={form.bio}
@@ -311,14 +342,18 @@ const Register = () => {
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white outline-none"
                   />
                 </div>
+
               </div>
+
             </div>
+
           )}
 
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
               Your Location (GPS or pick on map)
             </label>
+
             <MapView
               lat={form.lat}
               lng={form.lng}
@@ -328,6 +363,7 @@ const Register = () => {
                 setForm((prev) => ({ ...prev, lat, lng }))
               }
             />
+
           </div>
 
           <button
@@ -337,6 +373,7 @@ const Register = () => {
           >
             {submitting ? 'Creating Account...' : 'Create Account'}
           </button>
+
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-600">
@@ -347,9 +384,13 @@ const Register = () => {
           >
             Sign in
           </Link>
+
         </p>
+
       </div>
+
     </div>
+
   );
 };
 

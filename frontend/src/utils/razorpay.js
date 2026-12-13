@@ -2,10 +2,6 @@ import api from '../api/axios';
 
 const RAZORPAY_SCRIPT_URL = 'https://checkout.razorpay.com/v1/checkout.js';
 
-/**
- * Dynamically load Razorpay Checkout JS SDK once.
- * @returns {Promise<boolean>}
- */
 export const loadRazorpayScript = () => {
   return new Promise((resolve) => {
     if (typeof window === 'undefined') return resolve(false);
@@ -27,11 +23,6 @@ export const loadRazorpayScript = () => {
   });
 };
 
-/**
- * Start a Razorpay UPI transaction for an order.
- * Switches cleanly between real Razorpay Checkout (when keys are set in backend/.env)
- * and the built-in Razorpay UPI Test Modal (when keys are not configured).
- */
 export const initiateRazorpayUpi = async ({
   orderId,
   amount,

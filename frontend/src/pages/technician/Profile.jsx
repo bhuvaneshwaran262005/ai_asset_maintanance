@@ -67,6 +67,7 @@ const TechnicianProfile = () => {
   return (
     <div className="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
       <h1 className="text-xl font-bold text-slate-900">Technician Profile</h1>
+
       <p className="text-sm text-slate-500 mt-1">
         Manage your supported electronics items, service base location, and bio.
       </p>
@@ -77,6 +78,7 @@ const TechnicianProfile = () => {
             <label className="block text-sm font-medium text-slate-700 mb-1">
               Full Name
             </label>
+
             <input
               type="text"
               required
@@ -90,6 +92,7 @@ const TechnicianProfile = () => {
             <label className="block text-sm font-medium text-slate-700 mb-1">
               Phone Number
             </label>
+
             <input
               type="text"
               required
@@ -98,6 +101,7 @@ const TechnicianProfile = () => {
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
+
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -105,6 +109,7 @@ const TechnicianProfile = () => {
             <label className="block text-sm font-medium text-slate-700 mb-1">
               Address
             </label>
+
             <input
               type="text"
               required
@@ -118,6 +123,7 @@ const TechnicianProfile = () => {
             <label className="block text-sm font-medium text-slate-700 mb-1">
               Experience (Years)
             </label>
+
             <input
               type="number"
               min="0"
@@ -126,12 +132,14 @@ const TechnicianProfile = () => {
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
+
         </div>
 
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-1">
             Bio / Certifications
           </label>
+
           <textarea
             rows={2}
             value={form.bio}
@@ -144,6 +152,7 @@ const TechnicianProfile = () => {
           <label className="block text-sm font-medium text-slate-700 mb-2">
             Electronics Items You Repair
           </label>
+
           <div className="flex flex-wrap gap-2">
             {allItems.map((item) => {
               const active = selectedItems.includes(item._id);
@@ -160,15 +169,18 @@ const TechnicianProfile = () => {
                 >
                   {item.name}
                 </button>
+
               );
             })}
           </div>
+
         </div>
 
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-1">
             Current Base Location
           </label>
+
           <MapView
             lat={form.lat}
             lng={form.lng}
@@ -176,6 +188,7 @@ const TechnicianProfile = () => {
             heightClass="h-56"
             onLocationChange={(lat, lng) => setForm((f) => ({ ...f, lat, lng }))}
           />
+
         </div>
 
         <button
@@ -185,8 +198,11 @@ const TechnicianProfile = () => {
         >
           {saving ? 'Saving...' : 'Save Technician Profile'}
         </button>
+
       </form>
+
     </div>
+
   );
 };
 

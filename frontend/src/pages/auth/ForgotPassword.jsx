@@ -55,10 +55,14 @@ const ForgotPassword = () => {
           <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
             <KeyRound className="w-5 h-5" />
           </div>
+
           <div>
             <h1 className="text-lg font-bold text-slate-900">Reset Password</h1>
+
             <p className="text-xs text-slate-500">Recover access to your account</p>
+
           </div>
+
         </div>
 
         {step === 1 && (
@@ -67,6 +71,7 @@ const ForgotPassword = () => {
               <label className="block text-sm font-medium text-slate-700 mb-1">
                 Account Email
               </label>
+
               <input
                 type="email"
                 required
@@ -76,6 +81,7 @@ const ForgotPassword = () => {
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-brand-500"
               />
             </div>
+
             <button
               type="submit"
               disabled={loading}
@@ -83,7 +89,9 @@ const ForgotPassword = () => {
             >
               {loading ? 'Sending...' : 'Generate Reset Token'}
             </button>
+
           </form>
+
         )}
 
         {step === 2 && (
@@ -92,6 +100,7 @@ const ForgotPassword = () => {
               <label className="block text-sm font-medium text-slate-700 mb-1">
                 Reset Token
               </label>
+
               <input
                 type="text"
                 required
@@ -100,10 +109,12 @@ const ForgotPassword = () => {
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs outline-none"
               />
             </div>
+
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
                 New Password
               </label>
+
               <input
                 type="password"
                 required
@@ -113,6 +124,7 @@ const ForgotPassword = () => {
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-brand-500"
               />
             </div>
+
             <button
               type="submit"
               disabled={loading}
@@ -120,7 +132,9 @@ const ForgotPassword = () => {
             >
               {loading ? 'Resetting...' : 'Reset Password'}
             </button>
+
           </form>
+
         )}
 
         {step === 3 && (
@@ -128,13 +142,16 @@ const ForgotPassword = () => {
             <p className="text-sm text-emerald-700 font-medium">
               Password updated successfully!
             </p>
+
             <Link
               to="/login"
               className="inline-block px-5 py-2.5 rounded-xl bg-brand-600 text-white font-semibold text-sm"
             >
               Return to Login
             </Link>
+
           </div>
+
         )}
 
         <div className="mt-6">
@@ -145,9 +162,13 @@ const ForgotPassword = () => {
             <ArrowLeft className="w-4 h-4" />
             Back to Login
           </Link>
+
         </div>
+
       </div>
+
     </div>
+
   );
 };
 

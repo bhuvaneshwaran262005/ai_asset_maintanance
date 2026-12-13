@@ -20,15 +20,12 @@ import paymentRoutes from './routes/paymentRoutes.js';
 const app = express();
 const server = http.createServer(app);
 
-// Security & parsing middleware
+app.set('trust proxy', 1);
+
 app.use(helmet());
 app.use(cors(getCorsOptions()));
 app.use(express.json({ limit: '1mb' }));
 
-/**
- * Recursively strip MongoDB operator keys ($-prefixed or containing dots) from objects
- * to prevent NoSQL query operator injection.
- */
 const sanitizeObject = (obj) => {
   if (!obj || typeof obj !== 'object') return obj;
   if (Array.isArray(obj)) return obj.map(sanitizeObject);
@@ -48,7 +45,14 @@ app.use((req, res, next) => {
   next();
 });
 
-// Health endpoint
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    message: 'Asset Management API is live',
+    data: { health: '/api/health' },
+  });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({
     success: true,
@@ -57,7 +61,6 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Mount REST API routes
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/items', itemRoutes);
@@ -66,7 +69,6 @@ app.use('/api/technician', technicianRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/payments', paymentRoutes);
 
-// 404 handler for unmatched API routes
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -75,7 +77,6 @@ app.use((req, res) => {
   });
 });
 
-// Central error handler
 app.use(errorHandler);
 
 const PORT = Number(process.env.PORT) || 5000;

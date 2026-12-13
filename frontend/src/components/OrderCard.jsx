@@ -18,18 +18,24 @@ const OrderCard = ({ order, linkTo, onCancel }) => {
           <div className="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center flex-shrink-0">
             <Icon className="w-5 h-5" />
           </div>
+
           <div>
             <h3 className="font-bold text-slate-900">
               {order.itemName} — <span className="font-medium">{order.model}</span>
+
             </h3>
+
             <p className="text-sm text-slate-600 mt-1 line-clamp-2">
               {order.complaint}
             </p>
+
             <p className="inline-flex items-center gap-1.5 text-xs text-slate-400 mt-2">
               <Calendar className="w-3.5 h-3.5" />
               {formatDateTime(order.createdAt)}
             </p>
+
           </div>
+
         </div>
 
         <span
@@ -37,6 +43,7 @@ const OrderCard = ({ order, linkTo, onCancel }) => {
         >
           {statusInfo.label}
         </span>
+
       </div>
 
       {order.technician && (
@@ -44,18 +51,26 @@ const OrderCard = ({ order, linkTo, onCancel }) => {
           <div className="flex items-center gap-2 text-slate-700">
             <UserCheck className="w-4 h-4 text-emerald-600" />
             <span className="font-medium">{order.technician.name}</span>
+
             <span className="text-slate-400">•</span>
+
             <span>{order.technician.phone}</span>
+
             <span className="text-slate-400">•</span>
+
             <span>{order.technician.experience || 0} yrs exp</span>
+
           </div>
+
           {order.technician.averageRating > 0 && (
             <span className="inline-flex items-center gap-1 text-amber-600 font-semibold text-xs">
               <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
               {order.technician.averageRating}
             </span>
+
           )}
         </div>
+
       )}
 
       <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
@@ -76,6 +91,7 @@ const OrderCard = ({ order, linkTo, onCancel }) => {
                   })`
                 : `Payment Due: ${formatCurrency(order.amount)} (Razorpay UPI)`}
             </span>
+
           )}
         </div>
 
@@ -88,6 +104,7 @@ const OrderCard = ({ order, linkTo, onCancel }) => {
             >
               Cancel Order
             </button>
+
           )}
           {linkTo && (
             <Link
@@ -96,10 +113,14 @@ const OrderCard = ({ order, linkTo, onCancel }) => {
             >
               View Details
             </Link>
+
           )}
         </div>
+
       </div>
+
     </div>
+
   );
 };
 

@@ -148,7 +148,7 @@ The frontend runs on `http://localhost:5173` (and automatically exposes your LAN
 | `JWT_SECRET` | — | Secret key for signing JWT access tokens |
 | `JWT_EXPIRE` | `7d` | Token expiration |
 | `PORT` | `5000` | Express & Socket.io server port |
-| `CLIENT_URL` | `http://localhost:5173` | Allowed CORS origin |
+| `CLIENT_URL` | `http://localhost:5173` | Comma-separated allowed CORS origins |
 | `RADIUS_START_KM` | `5` | Initial geospatial technician search radius |
 | `RADIUS_MAX_KM` | `10` | Widened search radius after timeout |
 | `RADIUS_WIDEN_SECONDS` | `60` | Delay before widening search radius |

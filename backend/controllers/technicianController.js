@@ -6,11 +6,6 @@ import { calculateDistanceKm, extractApproximateArea } from '../utils/distance.j
 import { clearOrderTimers } from '../utils/orderMatcher.js';
 import { sanitizeUser } from './authController.js';
 
-/**
- * @desc    Get pending incoming requests notified to this technician (privacy-safe)
- * @route   GET /api/technician/requests
- * @access  Private (Technician)
- */
 export const getIncomingRequests = async (req, res, next) => {
   try {
     const techId = req.user._id;
@@ -50,11 +45,6 @@ export const getIncomingRequests = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Atomically accept a pending order (race-condition safe)
- * @route   PUT /api/orders/:id/accept
- * @access  Private (Technician)
- */
 export const acceptOrder = async (req, res, next) => {
   try {
     const techId = req.user._id;
@@ -148,11 +138,6 @@ export const acceptOrder = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Reject a pending order notification for this technician
- * @route   PUT /api/orders/:id/reject
- * @access  Private (Technician)
- */
 export const rejectOrder = async (req, res, next) => {
   try {
     const techId = req.user._id;
@@ -175,11 +160,6 @@ export const rejectOrder = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Mark order as reached customer location
- * @route   PUT /api/orders/:id/reached
- * @access  Private (Technician)
- */
 export const markReached = async (req, res, next) => {
   try {
     const order = await Order.findOneAndUpdate(
@@ -235,11 +215,6 @@ export const markReached = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Start servicing the electronics item
- * @route   PUT /api/orders/:id/start
- * @access  Private (Technician)
- */
 export const startService = async (req, res, next) => {
   try {
     const order = await Order.findOneAndUpdate(
@@ -295,11 +270,6 @@ export const startService = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Complete service, record final amount, payment method and notes
- * @route   PUT /api/orders/:id/complete
- * @access  Private (Technician)
- */
 export const completeService = async (req, res, next) => {
   try {
     const { amount, paymentMethod, serviceNotes, collectLater } = req.body;
@@ -370,11 +340,6 @@ export const completeService = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get technician's assigned orders (active & history)
- * @route   GET /api/technician/orders
- * @access  Private (Technician)
- */
 export const getTechnicianOrders = async (req, res, next) => {
   try {
     const filter = { technician: req.user._id };
@@ -399,11 +364,6 @@ export const getTechnicianOrders = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get technician's earnings breakdown (today, week, month, total)
- * @route   GET /api/technician/earnings
- * @access  Private (Technician)
- */
 export const getTechnicianEarnings = async (req, res, next) => {
   try {
     const now = new Date();
@@ -454,11 +414,6 @@ export const getTechnicianEarnings = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Update technician availability status
- * @route   PUT /api/technician/availability
- * @access  Private (Technician)
- */
 export const updateAvailability = async (req, res, next) => {
   try {
     const isAvailable =
@@ -482,11 +437,6 @@ export const updateAvailability = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Update technician's current GeoJSON location
- * @route   PUT /api/technician/location
- * @access  Private (Technician)
- */
 export const updateLocation = async (req, res, next) => {
   try {
     const { coordinates } = req.body;
@@ -519,11 +469,6 @@ export const updateLocation = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Update technician profile including service items, experience, bio, location
- * @route   PUT /api/technician/profile
- * @access  Private (Technician)
- */
 export const updateTechnicianProfile = async (req, res, next) => {
   try {
     const { name, phone, address, location, serviceItems, experience, bio } =

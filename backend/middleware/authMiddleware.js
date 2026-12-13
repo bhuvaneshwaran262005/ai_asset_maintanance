@@ -1,9 +1,6 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
-/**
- * Protect routes by verifying JWT Bearer token in Authorization header.
- */
 export const protect = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;

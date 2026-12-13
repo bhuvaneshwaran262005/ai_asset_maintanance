@@ -76,7 +76,9 @@ const AdminDashboard = () => {
             />
           ))}
         </div>
+
       </div>
+
     );
   }
 
@@ -87,12 +89,13 @@ const AdminDashboard = () => {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Admin Overview</h1>
+
         <p className="text-sm text-slate-500 mt-1">
           Platform performance, orders breakdown, revenue metrics, and top technicians.
         </p>
+
       </div>
 
-      {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard title="Total Users" value={s.totalUsers || 0} icon={Users} accent="blue" />
         <StatCard
@@ -140,21 +143,24 @@ const AdminDashboard = () => {
         />
       </div>
 
-      {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <h2 className="font-bold text-slate-900 mb-4">Orders Per Day (Last 14 Days)</h2>
+
           <div className="h-72">
             {(charts.ordersPerDay || []).length === 0 ? (
               <div className="h-full flex items-center justify-center text-sm text-slate-400">
                 No recent order data yet
               </div>
+
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={charts.ordersPerDay}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                   <XAxis dataKey="date" tick={{ fontSize: 12 }} />
+
                   <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+
                   <Tooltip />
                   <Line
                     type="monotone"
@@ -163,40 +169,54 @@ const AdminDashboard = () => {
                     strokeWidth={3}
                     dot={{ r: 4 }}
                   />
+
                 </LineChart>
+
               </ResponsiveContainer>
+
             )}
           </div>
+
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <h2 className="font-bold text-slate-900 mb-4">Revenue Per Month</h2>
+
           <div className="h-72">
             {(charts.revenuePerMonth || []).length === 0 ? (
               <div className="h-full flex items-center justify-center text-sm text-slate-400">
                 No completed revenue yet
               </div>
+
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={charts.revenuePerMonth}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                   <XAxis dataKey="month" tick={{ fontSize: 12 }} />
+
                   <YAxis tick={{ fontSize: 12 }} />
+
                   <Tooltip />
                   <Bar dataKey="revenue" fill="#10b981" radius={[6, 6, 0, 0]} />
+
                 </BarChart>
+
               </ResponsiveContainer>
+
             )}
           </div>
+
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <h2 className="font-bold text-slate-900 mb-4">Orders by Electronics Item</h2>
+
           <div className="h-72">
             {(charts.ordersByItem || []).length === 0 ? (
               <div className="h-full flex items-center justify-center text-sm text-slate-400">
                 No item distribution data yet
               </div>
+
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -214,23 +234,29 @@ const AdminDashboard = () => {
                         key={index}
                         fill={PIE_COLORS[index % PIE_COLORS.length]}
                       />
+
                     ))}
                   </Pie>
+
                   <Tooltip />
                   <Legend />
                 </PieChart>
+
               </ResponsiveContainer>
+
             )}
           </div>
+
         </div>
 
-        {/* Top Technicians */}
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <h2 className="font-bold text-slate-900 mb-4">Top Technicians</h2>
+
           {(charts.topTechnicians || []).length === 0 ? (
             <div className="h-60 flex items-center justify-center text-sm text-slate-400">
               No completed technician jobs yet
             </div>
+
           ) : (
             <div className="divide-y divide-slate-100">
               {charts.topTechnicians.map((tech, idx) => (
@@ -242,33 +268,46 @@ const AdminDashboard = () => {
                     <span className="w-7 h-7 rounded-full bg-brand-50 text-brand-700 font-bold text-xs flex items-center justify-center">
                       #{idx + 1}
                     </span>
+
                     <div>
                       <p className="font-semibold text-slate-900 text-sm">
                         {tech.name}
                       </p>
+
                       <p className="text-xs text-slate-500">
                         {tech.completedJobs} completed jobs
                       </p>
+
                     </div>
+
                   </div>
+
                   <div className="text-right">
                     <p className="font-bold text-emerald-700 text-sm">
                       {formatCurrency(tech.revenue)}
                     </p>
+
                     {tech.averageRating > 0 && (
                       <p className="inline-flex items-center gap-1 text-xs text-amber-600 font-semibold">
                         <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                         {tech.averageRating}
                       </p>
+
                     )}
                   </div>
+
                 </div>
+
               ))}
             </div>
+
           )}
         </div>
+
       </div>
+
     </div>
+
   );
 };
 

@@ -45,7 +45,7 @@ const userSchema = new mongoose.Schema(
         default: 'Point',
       },
       coordinates: {
-        type: [Number], // [lng, lat]
+        type: [Number],
         default: [0, 0],
         validate: {
           validator: (coords) =>
@@ -107,11 +107,9 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-// 2dsphere index for geospatial technician matching
 userSchema.index({ location: '2dsphere' });
 userSchema.index({ role: 1, isActive: 1, isAvailable: 1 });
 
-// Hash password before saving when modified
 userSchema.pre('save', async function (next) {
   if (!this.isModified('password')) {
     return next();
@@ -121,7 +119,6 @@ userSchema.pre('save', async function (next) {
   next();
 });
 
-// Compare candidate password with stored hash
 userSchema.methods.matchPassword = async function (enteredPassword) {
   return bcrypt.compare(enteredPassword, this.password);
 };

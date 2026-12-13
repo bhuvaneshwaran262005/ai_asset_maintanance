@@ -37,12 +37,16 @@ const Login = () => {
           <div className="w-11 h-11 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow">
             <Wrench className="w-6 h-6" />
           </div>
+
           <div>
             <h1 className="text-xl font-bold text-slate-900">Asset Management</h1>
+
             <p className="text-xs text-slate-500">
               Sign in to book or manage electronics repairs
             </p>
+
           </div>
+
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -50,6 +54,7 @@ const Login = () => {
             <label className="block text-sm font-medium text-slate-700 mb-1">
               Email Address
             </label>
+
             <div className="relative">
               <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
               <input
@@ -61,6 +66,7 @@ const Login = () => {
                 required
               />
             </div>
+
           </div>
 
           <div>
@@ -68,13 +74,16 @@ const Login = () => {
               <label className="block text-sm font-medium text-slate-700">
                 Password
               </label>
+
               <Link
                 to="/forgot-password"
                 className="text-xs font-medium text-brand-600 hover:text-brand-700"
               >
                 Forgot password?
               </Link>
+
             </div>
+
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
               <input
@@ -86,6 +95,7 @@ const Login = () => {
                 required
               />
             </div>
+
           </div>
 
           <button
@@ -96,6 +106,7 @@ const Login = () => {
             {submitting ? 'Signing in...' : 'Sign In'}
             <ArrowRight className="w-4 h-4" />
           </button>
+
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-600">
@@ -106,9 +117,13 @@ const Login = () => {
           >
             Create account
           </Link>
+
         </p>
+
       </div>
+
     </div>
+
   );
 };
 

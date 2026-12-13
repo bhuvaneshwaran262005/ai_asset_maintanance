@@ -104,12 +104,13 @@ const AdminServiceItems = () => {
         <h1 className="text-2xl font-bold text-slate-900">
           Service Items Management
         </h1>
+
         <p className="text-sm text-slate-500 mt-1">
           Add, edit, enable, or remove electronics categories offered to customers.
         </p>
+
       </div>
 
-      {/* Create / Edit Form */}
       <form
         onSubmit={handleSubmit}
         className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4"
@@ -117,6 +118,7 @@ const AdminServiceItems = () => {
         <h2 className="font-bold text-slate-900 text-sm">
           {editingId ? 'Edit Service Item' : 'Add New Service Item'}
         </h2>
+
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <input
             type="text"
@@ -136,6 +138,7 @@ const AdminServiceItems = () => {
               <option key={ic} value={ic}>
                 Icon: {ic}
               </option>
+
             ))}
           </select>
 
@@ -168,6 +171,7 @@ const AdminServiceItems = () => {
               >
                 Cancel
               </button>
+
             )}
             <button
               type="submit"
@@ -176,11 +180,13 @@ const AdminServiceItems = () => {
               <Plus className="w-4 h-4" />
               {editingId ? 'Update Item' : 'Add Item'}
             </button>
+
           </div>
+
         </div>
+
       </form>
 
-      {/* Items List */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {loading ? (
           <div className="h-32 bg-white rounded-2xl border border-slate-200 animate-pulse" />
@@ -197,8 +203,10 @@ const AdminServiceItems = () => {
                     <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
                       <Icon className="w-5 h-5" />
                     </div>
+
                     <div>
                       <h3 className="font-bold text-slate-900">{item.name}</h3>
+
                       <span
                         className={`text-xs font-semibold ${
                           item.isActive ? 'text-emerald-600' : 'text-slate-400'
@@ -206,8 +214,11 @@ const AdminServiceItems = () => {
                       >
                         {item.isActive ? 'Active' : 'Disabled'}
                       </span>
+
                     </div>
+
                   </div>
+
                 </div>
 
                 <p className="text-xs text-slate-500">
@@ -227,6 +238,7 @@ const AdminServiceItems = () => {
                       <CheckCircle className="w-4 h-4 text-emerald-600" />
                     )}
                   </button>
+
                   <button
                     type="button"
                     onClick={() => handleEdit(item)}
@@ -235,6 +247,7 @@ const AdminServiceItems = () => {
                   >
                     <Edit2 className="w-4 h-4" />
                   </button>
+
                   <button
                     type="button"
                     onClick={() => handleDelete(item)}
@@ -243,13 +256,18 @@ const AdminServiceItems = () => {
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
+
                 </div>
+
               </div>
+
             );
           })
         )}
       </div>
+
     </div>
+
   );
 };
 

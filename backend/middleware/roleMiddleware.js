@@ -1,7 +1,3 @@
-/**
- * Restrict route access to specific user roles.
- * @param {...string} allowedRoles
- */
 export const authorize = (...allowedRoles) => {
   return (req, res, next) => {
     if (!req.user || !allowedRoles.includes(req.user.role)) {

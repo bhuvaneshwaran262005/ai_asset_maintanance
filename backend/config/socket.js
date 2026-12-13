@@ -6,17 +6,11 @@ import { getCorsOptions } from './cors.js';
 
 let ioInstance = null;
 
-/**
- * Initialize Socket.io server with JWT authentication and private user rooms.
- * @param {import('http').Server} httpServer
- * @returns {import('socket.io').Server}
- */
 export const initSocket = (httpServer) => {
   ioInstance = new Server(httpServer, {
     cors: getCorsOptions(),
   });
 
-  // Authenticate socket connection using JWT
   ioInstance.use(async (socket, next) => {
     try {
       const authHeader = socket.handshake.headers?.authorization;
@@ -50,17 +44,13 @@ export const initSocket = (httpServer) => {
 
   ioInstance.on('connection', (socket) => {
     const userId = socket.user.id;
-    // Join private room named by userId so server can target individual users/technicians
+
     socket.join(userId);
     if (socket.user.role === 'admin') {
       socket.join('admins');
     }
     console.log(`[Socket] Connected: ${socket.user.name} (${socket.user.role}) -> room ${userId}`);
 
-    /**
-     * Live technician location streaming while travelling for an active order.
-     * Broadcasts only to the customer of that active order.
-     */
     socket.on('technician_location', async (payload) => {
       try {
         if (socket.user.role !== 'technician') return;
@@ -75,7 +65,6 @@ export const initSocket = (httpServer) => {
           return;
         }
 
-        // Persist latest technician location
         await User.findByIdAndUpdate(userId, {
           location: { type: 'Point', coordinates: [lng, lat] },
         });
@@ -107,8 +96,4 @@ export const initSocket = (httpServer) => {
   return ioInstance;
 };
 
-/**
- * Retrieve the initialized Socket.io server instance.
- * @returns {import('socket.io').Server | null}
- */
 export const getIO = () => ioInstance;

@@ -2,9 +2,6 @@ import mongoose from 'mongoose';
 import User from '../models/User.js';
 import Order from '../models/Order.js';
 
-/**
- * Connect to MongoDB (Atlas or local) with resilient options and ensure 2dsphere indexes.
- */
 const connectDB = async () => {
   const uri = process.env.MONGO_URI;
   if (!uri) {
@@ -29,18 +26,12 @@ const connectDB = async () => {
     autoIndex: true,
   });
 
-  // Ensure geospatial 2dsphere indexes exist on Atlas before matching orders
   await Promise.all([User.createIndexes(), Order.createIndexes()]);
 
   console.log(`MongoDB connected: ${conn.connection.host} (${conn.connection.name})`);
   return conn;
 };
 
-/**
- * Start a MongoDB Change Stream watcher on the Orders collection (for Atlas replica sets)
- * so external DB updates also push silent live-sync events to connected Socket.io clients.
- * @param {import('socket.io').Server | null} io
- */
 export const startOrderChangeStream = (io) => {
   if (!io) return null;
 
@@ -67,7 +58,7 @@ export const startOrderChangeStream = (io) => {
     });
 
     changeStream.on('error', (err) => {
-      // Standalone MongoDB instances do not support change streams; fail gracefully
+
       console.warn('[MongoDB ChangeStream] Disabled:', err.message);
     });
 

@@ -51,6 +51,7 @@ const OrderForm = ({ item, initialUser, onSubmit, submitting }) => {
           <label className="block text-sm font-medium text-slate-700 mb-1">
             Electronics Item
           </label>
+
           <input
             type="text"
             value={item.name}
@@ -62,7 +63,9 @@ const OrderForm = ({ item, initialUser, onSubmit, submitting }) => {
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-1">
             Brand & Model <span className="text-rose-500">*</span>
+
           </label>
+
           <input
             type="text"
             value={form.model}
@@ -72,14 +75,17 @@ const OrderForm = ({ item, initialUser, onSubmit, submitting }) => {
           />
           {errors.model && (
             <p className="text-xs text-rose-600 mt-1">{errors.model}</p>
+
           )}
         </div>
+
       </div>
 
       <div>
         <label className="block text-sm font-medium text-slate-700 mb-1">
           Specification / Details
         </label>
+
         <textarea
           rows={2}
           value={form.specification}
@@ -92,7 +98,9 @@ const OrderForm = ({ item, initialUser, onSubmit, submitting }) => {
       <div>
         <label className="block text-sm font-medium text-slate-700 mb-1">
           Complaint / Issue Description <span className="text-rose-500">*</span>
+
         </label>
+
         <textarea
           rows={3}
           value={form.complaint}
@@ -102,6 +110,7 @@ const OrderForm = ({ item, initialUser, onSubmit, submitting }) => {
         />
         {errors.complaint && (
           <p className="text-xs text-rose-600 mt-1">{errors.complaint}</p>
+
         )}
       </div>
 
@@ -109,7 +118,9 @@ const OrderForm = ({ item, initialUser, onSubmit, submitting }) => {
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-1">
             Contact Phone <span className="text-rose-500">*</span>
+
           </label>
+
           <input
             type="text"
             value={form.customerPhone}
@@ -118,13 +129,16 @@ const OrderForm = ({ item, initialUser, onSubmit, submitting }) => {
           />
           {errors.customerPhone && (
             <p className="text-xs text-rose-600 mt-1">{errors.customerPhone}</p>
+
           )}
         </div>
 
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-1">
             Full Service Address <span className="text-rose-500">*</span>
+
           </label>
+
           <input
             type="text"
             value={form.customerAddress}
@@ -133,14 +147,17 @@ const OrderForm = ({ item, initialUser, onSubmit, submitting }) => {
           />
           {errors.customerAddress && (
             <p className="text-xs text-rose-600 mt-1">{errors.customerAddress}</p>
+
           )}
         </div>
+
       </div>
 
       <div>
         <label className="block text-sm font-medium text-slate-700 mb-2">
           Service Location (Pinpoint on Map)
         </label>
+
         <MapView
           lat={form.lat}
           lng={form.lng}
@@ -148,6 +165,7 @@ const OrderForm = ({ item, initialUser, onSubmit, submitting }) => {
           heightClass="h-56"
           onLocationChange={(lat, lng) => setForm((f) => ({ ...f, lat, lng }))}
         />
+
       </div>
 
       <div className="flex justify-end">
@@ -158,8 +176,11 @@ const OrderForm = ({ item, initialUser, onSubmit, submitting }) => {
         >
           {submitting ? 'Submitting Request...' : 'Book Service Technician'}
         </button>
+
       </div>
+
     </form>
+
   );
 };
 

@@ -2,11 +2,6 @@ import User from '../models/User.js';
 import Notification from '../models/Notification.js';
 import { sanitizeUser } from './authController.js';
 
-/**
- * @desc    Update logged-in user's profile (name, phone, address, location)
- * @route   PUT /api/users/profile
- * @access  Private
- */
 export const updateProfile = async (req, res, next) => {
   try {
     const { name, phone, address, location } = req.body;
@@ -41,11 +36,6 @@ export const updateProfile = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get notifications for logged-in user
- * @route   GET /api/users/notifications
- * @access  Private
- */
 export const getNotifications = async (req, res, next) => {
   try {
     const notifications = await Notification.find({
@@ -71,11 +61,6 @@ export const getNotifications = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Mark a single notification as read
- * @route   PUT /api/users/notifications/:id/read
- * @access  Private
- */
 export const markNotificationRead = async (req, res, next) => {
   try {
     const notification = await Notification.findOneAndUpdate(
@@ -102,11 +87,6 @@ export const markNotificationRead = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Mark all notifications as read for logged-in user
- * @route   PUT /api/users/notifications/read-all
- * @access  Private
- */
 export const markAllNotificationsRead = async (req, res, next) => {
   try {
     await Notification.updateMany(

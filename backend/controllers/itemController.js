@@ -1,10 +1,5 @@
 import ServiceItem from '../models/ServiceItem.js';
 
-/**
- * @desc    Get service items (active by default; ?all=true returns all for admin)
- * @route   GET /api/items
- * @access  Public
- */
 export const getItems = async (req, res, next) => {
   try {
     const filter = req.query.all === 'true' ? {} : { isActive: true };
@@ -20,11 +15,6 @@ export const getItems = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Create a new service item
- * @route   POST /api/items
- * @access  Private (Admin)
- */
 export const createItem = async (req, res, next) => {
   try {
     const { name, icon, image, description, isActive } = req.body;
@@ -46,11 +36,6 @@ export const createItem = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Update a service item
- * @route   PUT /api/items/:id
- * @access  Private (Admin)
- */
 export const updateItem = async (req, res, next) => {
   try {
     const { name, icon, image, description, isActive } = req.body;
@@ -85,11 +70,6 @@ export const updateItem = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Delete a service item
- * @route   DELETE /api/items/:id
- * @access  Private (Admin)
- */
 export const deleteItem = async (req, res, next) => {
   try {
     const item = await ServiceItem.findByIdAndDelete(req.params.id);

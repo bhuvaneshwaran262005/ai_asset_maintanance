@@ -164,7 +164,9 @@ const OrderDetail = () => {
     return (
       <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center">
         <p className="text-slate-700 font-medium">Order not found.</p>
+
       </div>
+
     );
   }
 
@@ -193,6 +195,7 @@ const OrderDetail = () => {
             >
               Cancel Request
             </button>
+
           )}
           {order.status === 'completed' && (
             <button
@@ -203,69 +206,88 @@ const OrderDetail = () => {
               <Printer className="w-4 h-4" />
               Print Invoice
             </button>
+
           )}
         </div>
+
       </div>
 
-      {/* Main Summary / Printable Invoice Card */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-100">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               Service Order #{order._id.slice(-8).toUpperCase()}
             </p>
+
             <h1 className="text-2xl font-bold text-slate-900 mt-1">
               {order.itemName} — {order.model}
             </h1>
+
             <p className="text-xs text-slate-500 mt-1">
               Booked on {formatDateTime(order.createdAt)}
             </p>
+
           </div>
+
           <span
             className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border ${statusInfo.bg}`}
           >
             {statusInfo.label}
           </span>
+
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
           <div className="space-y-2">
             <h3 className="font-semibold text-slate-800">Device &amp; Issue</h3>
+
             {order.specification && (
               <p className="text-slate-600">
                 <span className="font-medium text-slate-700">Specs:</span>{' '}
+
                 {order.specification}
               </p>
+
             )}
             <p className="text-slate-600">
               <span className="font-medium text-slate-700">Complaint:</span>{' '}
+
               {order.complaint}
             </p>
+
             <p className="text-slate-600 flex items-start gap-1.5 pt-1">
               <MapPin className="w-4 h-4 text-slate-400 flex-shrink-0 mt-0.5" />
               <span>
                 {order.customerAddress} • {order.customerPhone}
               </span>
+
             </p>
+
           </div>
 
           {order.technician ? (
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
               <h3 className="font-semibold text-slate-800">Assigned Technician</h3>
+
               <p className="text-base font-bold text-slate-900">
                 {order.technician.name}
               </p>
+
               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
                 <span>{order.technician.experience || 0} yrs experience</span>
+
                 {order.technician.averageRating > 0 && (
                   <span className="inline-flex items-center gap-1 text-amber-600 font-semibold">
                     <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                     {order.technician.averageRating} ({order.technician.totalRatings})
                   </span>
+
                 )}
               </div>
+
               {order.technician.bio && (
                 <p className="text-xs text-slate-500">{order.technician.bio}</p>
+
               )}
               <a
                 href={`tel:${order.technician.phone}`}
@@ -274,7 +296,9 @@ const OrderDetail = () => {
                 <Phone className="w-4 h-4" />
                 {order.technician.phone}
               </a>
+
             </div>
+
           ) : (
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-3">
               <Clock className="w-5 h-5 text-amber-600 flex-shrink-0" />
@@ -283,26 +307,28 @@ const OrderDetail = () => {
                   ? 'Waiting for a nearby technician to accept your request...'
                   : 'No technician assigned to this order.'}
               </p>
+
             </div>
+
           )}
         </div>
 
-        {/* Live Map while active */}
         {custCoords &&
           ['accepted', 'reached', 'in_progress'].includes(order.status) && (
             <div className="no-print space-y-2">
               <h3 className="text-sm font-semibold text-slate-800">
                 Live Technician Location
               </h3>
+
               <MapView
                 customerCoords={custCoords}
                 technicianCoords={liveTechCoords}
                 heightClass="h-64"
               />
             </div>
+
           )}
 
-        {/* Invoice Summary when Completed */}
         {order.status === 'completed' && (
           <div
             className={`p-5 rounded-2xl border space-y-3 ${
@@ -321,6 +347,7 @@ const OrderDetail = () => {
               >
                 Payment &amp; Invoice
               </h3>
+
               <span
                 className={`px-2.5 py-0.5 rounded-full text-xs font-bold text-white uppercase ${
                   order.paymentStatus === 'paid' ? 'bg-emerald-600' : 'bg-amber-600'
@@ -328,39 +355,54 @@ const OrderDetail = () => {
               >
                 {order.paymentStatus}
               </span>
+
             </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm pt-1">
               <div>
                 <p className="text-xs text-slate-600">Total Amount</p>
+
                 <p className="text-xl font-bold text-slate-900">
                   {formatCurrency(order.amount)}
                 </p>
+
               </div>
+
               <div>
                 <p className="text-xs text-slate-600">Payment Method</p>
+
                 <p className="font-semibold text-slate-900 uppercase">
                   {order.paymentMethod === 'upi'
                     ? 'Razorpay UPI'
                     : order.paymentMethod || 'N/A'}
                 </p>
+
               </div>
+
               <div>
                 <p className="text-xs text-slate-600">Completed At</p>
+
                 <p className="font-semibold text-slate-900">
                   {formatDateTime(order.completedAt)}
                 </p>
+
               </div>
+
             </div>
+
             {order.razorpayPaymentId && (
               <p className="text-xs font-mono text-emerald-800">
                 Razorpay Ref: {order.razorpayPaymentId}
               </p>
+
             )}
             {order.serviceNotes && (
               <p className="text-sm text-slate-800 pt-2 border-t border-slate-200/70">
                 <span className="font-semibold">Service Notes:</span>{' '}
+
                 {order.serviceNotes}
               </p>
+
             )}
             {order.paymentStatus === 'unpaid' && (
               <div className="no-print pt-2">
@@ -375,16 +417,19 @@ const OrderDetail = () => {
                     ? 'Starting Razorpay UPI...'
                     : `Pay ${formatCurrency(order.amount)} via Razorpay UPI`}
                 </button>
+
               </div>
+
             )}
           </div>
+
         )}
 
-        {/* Order Timeline */}
         <div>
           <h3 className="text-sm font-semibold text-slate-800 mb-3">
             Order Timeline
           </h3>
+
           <div className="space-y-3">
             {(order.statusHistory || []).map((entry, idx) => (
               <div key={idx} className="flex items-center gap-3 text-sm">
@@ -392,21 +437,26 @@ const OrderDetail = () => {
                 <span className="font-medium text-slate-800 capitalize w-32">
                   {entry.status.replace('_', ' ')}
                 </span>
+
                 <span className="text-slate-500 text-xs">
                   {formatDateTime(entry.at)}
                 </span>
+
               </div>
+
             ))}
           </div>
+
         </div>
+
       </div>
 
-      {/* Rating & Review Card */}
       {order.status === 'completed' && (
         <div className="no-print bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
           {order.rating ? (
             <div>
               <h3 className="font-bold text-slate-900">Your Review</h3>
+
               <div className="flex items-center gap-1 mt-2">
                 {[1, 2, 3, 4, 5].map((s) => (
                   <Star
@@ -417,15 +467,20 @@ const OrderDetail = () => {
                         : 'text-slate-300'
                     }`}
                   />
+
                 ))}
               </div>
+
               {order.review && (
                 <p className="text-sm text-slate-600 mt-2">{order.review}</p>
+
               )}
             </div>
+
           ) : (
             <form onSubmit={handleReviewSubmit} className="space-y-4">
               <h3 className="font-bold text-slate-900">Rate &amp; Review Service</h3>
+
               <div className="flex items-center gap-2">
                 {[1, 2, 3, 4, 5].map((s) => (
                   <button
@@ -441,9 +496,12 @@ const OrderDetail = () => {
                           : 'text-slate-300 hover:text-amber-300'
                       }`}
                     />
+
                   </button>
+
                 ))}
               </div>
+
               <textarea
                 rows={3}
                 value={review}
@@ -458,9 +516,12 @@ const OrderDetail = () => {
               >
                 {submittingReview ? 'Submitting...' : 'Submit Review'}
               </button>
+
             </form>
+
           )}
         </div>
+
       )}
       <RazorpayUpiModal
         session={razorpaySession}
@@ -473,7 +534,9 @@ const OrderDetail = () => {
         }}
         onError={(msg) => toast.error(msg)}
       />
+
     </div>
+
   );
 };
 

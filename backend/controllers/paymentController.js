@@ -11,9 +11,6 @@ const hasLiveRazorpayKeys = () =>
       process.env.RAZORPAY_KEY_SECRET.trim() !== ''
   );
 
-/**
- * Authorize caller as either the order's customer or assigned technician.
- */
 const canPayOrCollect = (order, userId) => {
   const uid = userId.toString();
   const isUser = order.user?._id?.toString() === uid || order.user?.toString() === uid;
@@ -23,12 +20,6 @@ const canPayOrCollect = (order, userId) => {
   return { isUser, isTech, allowed: isUser || isTech };
 };
 
-/**
- * @desc    Create a Razorpay UPI order (uses Razorpay REST API when keys are set,
- *          or a local test-mode fallback when keys are not configured).
- * @route   POST /api/payments/razorpay/create-order
- * @access  Private (User or Assigned Technician)
- */
 export const createRazorpayOrder = async (req, res, next) => {
   try {
     const { orderId, amount } = req.body;
@@ -78,7 +69,6 @@ export const createRazorpayOrder = async (req, res, next) => {
 
     const amountInPaise = Math.round(payableAmount * 100);
 
-    // Real Razorpay REST API integration when credentials are configured
     if (hasLiveRazorpayKeys()) {
       const keyId = process.env.RAZORPAY_KEY_ID.trim();
       const keySecret = process.env.RAZORPAY_KEY_SECRET.trim();
@@ -131,7 +121,6 @@ export const createRazorpayOrder = async (req, res, next) => {
       });
     }
 
-    // Test/Demo fallback when RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET are empty
     const demoOrderId = `order_demo_${crypto.randomBytes(6).toString('hex')}`;
     order.razorpayOrderId = demoOrderId;
     await order.save();
@@ -141,7 +130,7 @@ export const createRazorpayOrder = async (req, res, next) => {
       message: 'Razorpay UPI test order created (sandbox mode)',
       data: {
         mode: 'demo',
-        keyId: 'rzp_test_demo',
+        keyId: null,
         razorpayOrderId: demoOrderId,
         amount: amountInPaise,
         currency: 'INR',
@@ -157,11 +146,6 @@ export const createRazorpayOrder = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Verify Razorpay UPI payment signature and mark order paid (and completed if needed)
- * @route   POST /api/payments/razorpay/verify
- * @access  Private (User or Assigned Technician)
- */
 export const verifyRazorpayPayment = async (req, res, next) => {
   try {
     const {

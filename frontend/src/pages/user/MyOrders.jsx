@@ -40,7 +40,6 @@ const MyOrders = () => {
     if (syncTick > 0) loadOrders();
   }, [syncTick, loadOrders]);
 
-  // Real-time status updates via Socket.io
   useEffect(() => {
     if (!socket) return;
     const refresh = () => loadOrders();
@@ -74,9 +73,11 @@ const MyOrders = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">My Orders</h1>
+
           <p className="text-sm text-slate-500 mt-1">
             Track live technician status, invoices, and reviews.
           </p>
+
         </div>
 
         <select
@@ -85,14 +86,23 @@ const MyOrders = () => {
           className="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium outline-none"
         >
           <option value="all">All Statuses</option>
+
           <option value="pending">Pending</option>
+
           <option value="accepted">Accepted</option>
+
           <option value="reached">Technician Reached</option>
+
           <option value="in_progress">In Progress</option>
+
           <option value="completed">Completed</option>
+
           <option value="cancelled">Cancelled</option>
+
           <option value="expired">Expired</option>
+
         </select>
+
       </div>
 
       {loading ? (
@@ -104,20 +114,25 @@ const MyOrders = () => {
             />
           ))}
         </div>
+
       ) : filtered.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
           <ClipboardList className="w-10 h-10 text-slate-300 mx-auto" />
           <h3 className="mt-3 font-semibold text-slate-800">No orders found</h3>
+
           <p className="text-sm text-slate-500 mt-1">
             Need a repair? Head to the dashboard to book a technician.
           </p>
+
           <Link
             to="/dashboard"
             className="inline-block mt-4 px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold"
           >
             Book a Service
           </Link>
+
         </div>
+
       ) : (
         <div className="space-y-4">
           {filtered.map((order) => (
@@ -127,10 +142,13 @@ const MyOrders = () => {
               linkTo={`/orders/${order._id}`}
               onCancel={handleCancel}
             />
+
           ))}
         </div>
+
       )}
     </div>
+
   );
 };
 

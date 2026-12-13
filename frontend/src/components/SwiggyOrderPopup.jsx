@@ -6,11 +6,6 @@ import { useSocket } from '../context/SocketContext';
 import api from '../api/axios';
 import SwiggyOrderCard from './SwiggyOrderCard';
 
-/**
- * Global floating Swiggy-style incoming order popup for technicians when they
- * are on secondary pages (History, Earnings, Profile, Active Job).
- * On /technician and /technician/requests, requests render inline on the page.
- */
 const SwiggyOrderPopup = () => {
   const { user } = useAuth();
   const { incomingRequests, removeIncomingRequest } = useSocket();
@@ -66,7 +61,9 @@ const SwiggyOrderPopup = () => {
         onReject={handleReject}
         busy={busyId === latest._id}
       />
+
     </div>
+
   );
 };
 

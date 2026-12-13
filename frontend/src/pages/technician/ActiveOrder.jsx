@@ -55,7 +55,6 @@ const ActiveOrder = () => {
 
   const activeOrder = orders[0] || null;
 
-  // Live GPS location streaming via Socket.io when enabled
   useEffect(() => {
     if (!sharingLocation || !activeOrder || !socket || !navigator.geolocation) {
       if (watchIdRef.current !== null && navigator.geolocation) {
@@ -115,7 +114,6 @@ const ActiveOrder = () => {
       return;
     }
 
-    // If UPI is selected and technician collects on the spot -> open Razorpay UPI Checkout
     if (completeForm.paymentMethod === 'upi' && !collectLater) {
       setSubmitting(true);
       await initiateRazorpayUpi({
@@ -172,16 +170,20 @@ const ActiveOrder = () => {
       <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
         <Wrench className="w-10 h-10 text-slate-300 mx-auto" />
         <h2 className="mt-3 text-lg font-bold text-slate-900">No Active Job</h2>
+
         <p className="text-sm text-slate-500 mt-1">
           Check incoming requests to accept your next electronics repair job.
         </p>
+
         <Link
           to="/technician/requests"
           className="inline-block mt-4 px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold"
         >
           Browse Incoming Requests
         </Link>
+
       </div>
+
     );
   }
 
@@ -203,9 +205,11 @@ const ActiveOrder = () => {
           <h1 className="text-2xl font-bold text-slate-900">
             Active Service Job
           </h1>
+
           <p className="text-sm text-slate-500">
             Accepted {formatDateTime(activeOrder.acceptedAt)}
           </p>
+
         </div>
 
         <span
@@ -213,36 +217,43 @@ const ActiveOrder = () => {
         >
           {statusInfo.label}
         </span>
+
       </div>
 
-      {/* Customer & Device Details */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               Device &amp; Complaint
             </p>
+
             <h2 className="text-xl font-bold text-slate-900">
               {activeOrder.itemName} — {activeOrder.model}
             </h2>
+
             {activeOrder.specification && (
               <p className="text-sm text-slate-600">
                 <span className="font-medium">Specs:</span>{' '}
+
                 {activeOrder.specification}
               </p>
+
             )}
             <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100">
               {activeOrder.complaint}
             </p>
+
           </div>
 
           <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2.5">
             <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
               Customer Contact Details
             </p>
+
             <p className="text-lg font-bold text-slate-900">
               {activeOrder.user?.name || 'Customer'}
             </p>
+
             <a
               href={`tel:${activeOrder.customerPhone}`}
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-blue-200 text-sm font-semibold text-brand-700 hover:bg-blue-50"
@@ -250,20 +261,24 @@ const ActiveOrder = () => {
               <Phone className="w-4 h-4" />
               {activeOrder.customerPhone}
             </a>
+
             <p className="text-sm text-slate-700 flex items-start gap-2 pt-1">
               <MapPin className="w-4 h-4 text-brand-600 flex-shrink-0 mt-0.5" />
               <span>{activeOrder.customerAddress}</span>
+
             </p>
+
           </div>
+
         </div>
 
-        {/* Map + Live GPS Broadcast */}
         {custCoords && (
           <div className="space-y-2 pt-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-slate-800">
                 Customer Location &amp; Route
               </h3>
+
               <button
                 type="button"
                 onClick={() => setSharingLocation((v) => !v)}
@@ -276,6 +291,7 @@ const ActiveOrder = () => {
                 <Radio className="w-3.5 h-3.5" />
                 {sharingLocation ? 'Sharing Live GPS' : 'Share Live GPS'}
               </button>
+
             </div>
 
             <MapView
@@ -285,9 +301,9 @@ const ActiveOrder = () => {
               heightClass="h-64"
             />
           </div>
+
         )}
 
-        {/* Workflow Actions */}
         <div className="pt-4 border-t border-slate-100">
           {activeOrder.status === 'accepted' && (
             <button
@@ -301,6 +317,7 @@ const ActiveOrder = () => {
               <Navigation className="w-4 h-4" />
               Mark as Reached
             </button>
+
           )}
 
           {activeOrder.status === 'reached' && (
@@ -313,6 +330,7 @@ const ActiveOrder = () => {
               <Play className="w-4 h-4" />
               Start Service
             </button>
+
           )}
 
           {activeOrder.status === 'in_progress' && (
@@ -329,7 +347,9 @@ const ActiveOrder = () => {
                 <div>
                   <label className="block text-sm font-medium text-emerald-900 mb-1">
                     Final Amount Collected <span className="text-rose-600">*</span>
+
                   </label>
+
                   <input
                     type="number"
                     min="1"
@@ -347,7 +367,9 @@ const ActiveOrder = () => {
                 <div>
                   <label className="block text-sm font-medium text-emerald-900 mb-1">
                     Payment Method <span className="text-rose-600">*</span>
+
                   </label>
+
                   <select
                     value={completeForm.paymentMethod}
                     onChange={(e) =>
@@ -359,16 +381,22 @@ const ActiveOrder = () => {
                     className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white outline-none"
                   >
                     <option value="cash">Cash</option>
+
                     <option value="upi">UPI (Razorpay)</option>
+
                     <option value="card">Card</option>
+
                   </select>
+
                 </div>
+
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-emerald-900 mb-1">
                   Service Notes (Parts replaced / warranty info)
                 </label>
+
                 <textarea
                   rows={2}
                   value={completeForm.serviceNotes}
@@ -393,6 +421,7 @@ const ActiveOrder = () => {
                     <CreditCard className="w-4 h-4" />
                     {submitting ? 'Opening Razorpay...' : 'Pay Now via Razorpay UPI'}
                   </button>
+
                   <button
                     type="button"
                     disabled={submitting}
@@ -402,7 +431,9 @@ const ActiveOrder = () => {
                     <Send className="w-4 h-4" />
                     Request Customer UPI Payment
                   </button>
+
                 </div>
+
               ) : (
                 <button
                   type="submit"
@@ -411,10 +442,13 @@ const ActiveOrder = () => {
                 >
                   {submitting ? 'Completing...' : 'Complete Service'}
                 </button>
+
               )}
             </form>
+
           )}
         </div>
+
       </div>
 
       <RazorpayUpiModal
@@ -429,7 +463,9 @@ const ActiveOrder = () => {
         }}
         onError={(msg) => toast.error(msg)}
       />
+
     </div>
+
   );
 };
 

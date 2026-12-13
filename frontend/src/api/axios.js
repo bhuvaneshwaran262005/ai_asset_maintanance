@@ -1,12 +1,7 @@
 import axios from 'axios';
 
-/**
- * Resolve API URL so it works both on localhost (web) and when accessed
- * from a mobile/tablet device over LAN Wi-Fi.
- */
 export const resolveApiBaseUrl = () => {
-  // In Vite dev server, use the same-origin /api proxy so desktop, 127.0.0.1,
-  // and LAN mobile/tablet clients share one port with zero CORS/firewall friction.
+
   if (import.meta.env.DEV && typeof window !== 'undefined') {
     return '/api';
   }
@@ -27,7 +22,6 @@ const api = axios.create({
   },
 });
 
-// Attach JWT access token to every outgoing request
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('am_token');
@@ -39,7 +33,6 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Handle 401 token expiration globally
 api.interceptors.response.use(
   (response) => response,
   (error) => {

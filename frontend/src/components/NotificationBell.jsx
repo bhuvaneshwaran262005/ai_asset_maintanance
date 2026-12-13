@@ -31,6 +31,7 @@ const NotificationBell = () => {
           <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
+
         )}
       </button>
 
@@ -40,6 +41,7 @@ const NotificationBell = () => {
             <h3 className="text-sm font-semibold text-slate-800">
               Notifications ({unreadCount} unread)
             </h3>
+
             {unreadCount > 0 && (
               <button
                 type="button"
@@ -49,6 +51,7 @@ const NotificationBell = () => {
                 <CheckCheck className="w-3.5 h-3.5" />
                 Mark all read
               </button>
+
             )}
           </div>
 
@@ -57,6 +60,7 @@ const NotificationBell = () => {
               <div className="px-4 py-8 text-center text-sm text-slate-500">
                 No notifications yet.
               </div>
+
             ) : (
               notifications.map((n) => (
                 <button
@@ -72,21 +76,29 @@ const NotificationBell = () => {
                       !n.isRead ? 'bg-brand-600' : 'bg-slate-300'
                     }`}
                   />
+
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-slate-800 leading-snug">
                       {n.message}
                     </p>
+
                     <p className="text-xs text-slate-400 mt-1">
                       {formatDateTime(n.createdAt)}
                     </p>
+
                   </div>
+
                 </button>
+
               ))
             )}
           </div>
+
         </div>
+
       )}
     </div>
+
   );
 };
 

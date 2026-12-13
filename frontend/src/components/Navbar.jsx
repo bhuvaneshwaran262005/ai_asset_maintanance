@@ -27,6 +27,7 @@ const Navbar = ({ onToggleSidebar }) => {
           >
             <Menu className="w-5 h-5" />
           </button>
+
         )}
         <Link
           to={user ? getRoleHomePath(user.role) : '/'}
@@ -35,15 +36,20 @@ const Navbar = ({ onToggleSidebar }) => {
           <div className="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
             <Wrench className="w-5 h-5" />
           </div>
+
           <div>
             <span className="font-bold text-slate-900 tracking-tight text-base sm:text-lg block leading-none">
               Asset Management
             </span>
+
             <span className="text-[11px] text-slate-500 hidden sm:block">
               Electronics Service Platform
             </span>
+
           </div>
+
         </Link>
+
       </div>
 
       {user && (
@@ -61,19 +67,25 @@ const Navbar = ({ onToggleSidebar }) => {
                 isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
               }`}
             />
+
             <span className="hidden sm:inline">
               {isConnected ? 'Live' : 'Connecting'}
             </span>
+
           </span>
+
           <NotificationBell />
           <div className="hidden sm:flex flex-col items-end">
             <span className="text-sm font-semibold text-slate-800 leading-tight">
               {user.name}
             </span>
+
             <span className="text-[11px] uppercase tracking-wider font-medium text-brand-600">
               {user.role}
             </span>
+
           </div>
+
           <button
             type="button"
             onClick={handleLogout}
@@ -81,10 +93,14 @@ const Navbar = ({ onToggleSidebar }) => {
           >
             <LogOut className="w-4 h-4" />
             <span className="hidden sm:inline">Logout</span>
+
           </button>
+
         </div>
+
       )}
     </header>
+
   );
 };
 

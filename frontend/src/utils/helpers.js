@@ -84,10 +84,6 @@ export const getRoleHomePath = (role) => {
   return '/dashboard';
 };
 
-/**
- * Optimistically merge a real-time Socket.io order event directly into an Order
- * object so the UI reflects technician actions in 0ms without waiting for a reload.
- */
 export const applyOrderEventToOrder = (order, event) => {
   if (!order || !event?.payload) return order;
   const { type, payload } = event;

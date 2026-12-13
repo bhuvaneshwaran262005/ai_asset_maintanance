@@ -11,8 +11,11 @@ const ProtectedRoute = ({ allowedRoles, children }) => {
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 rounded-full border-4 border-brand-600 border-t-transparent animate-spin" />
           <p className="text-sm text-slate-500 font-medium">Loading session...</p>
+
         </div>
+
       </div>
+
     );
   }
 

@@ -22,7 +22,6 @@ const router = express.Router();
 
 router.use(protect);
 
-// User endpoints
 router.post(
   '/',
   authorize('user'),
@@ -54,7 +53,6 @@ router.post(
   reviewOrder
 );
 
-// Technician workflow endpoints on orders
 router.put('/:id/accept', authorize('technician'), acceptOrder);
 router.put('/:id/reject', authorize('technician'), rejectOrder);
 router.put('/:id/reached', authorize('technician'), markReached);
@@ -74,7 +72,6 @@ router.put(
   completeService
 );
 
-// Shared order detail (owner, assigned technician, or admin)
 router.get('/:id', getOrderById);
 
 export default router;

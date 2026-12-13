@@ -1,11 +1,6 @@
 import User from '../models/User.js';
 import Order from '../models/Order.js';
 
-/**
- * @desc    Get admin dashboard KPIs and chart datasets
- * @route   GET /api/admin/stats
- * @access  Private (Admin)
- */
 export const getStats = async (req, res, next) => {
   try {
     const startOfToday = new Date();
@@ -163,11 +158,6 @@ export const getStats = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get paginated list of users with search and filters
- * @route   GET /api/admin/users
- * @access  Private (Admin)
- */
 export const getUsers = async (req, res, next) => {
   try {
     const page = Math.max(1, Number(req.query.page) || 1);
@@ -211,11 +201,6 @@ export const getUsers = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get paginated technicians with rating, earnings, completed jobs
- * @route   GET /api/admin/technicians
- * @access  Private (Admin)
- */
 export const getTechnicians = async (req, res, next) => {
   try {
     const page = Math.max(1, Number(req.query.page) || 1);
@@ -286,11 +271,6 @@ export const getTechnicians = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get single technician's order history for admin review
- * @route   GET /api/admin/technicians/:id/orders
- * @access  Private (Admin)
- */
 export const getTechnicianOrderHistory = async (req, res, next) => {
   try {
     const orders = await Order.find({ technician: req.params.id })
@@ -309,11 +289,6 @@ export const getTechnicianOrderHistory = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get all orders with filters and pagination
- * @route   GET /api/admin/orders
- * @access  Private (Admin)
- */
 export const getOrders = async (req, res, next) => {
   try {
     const page = Math.max(1, Number(req.query.page) || 1);
@@ -376,11 +351,6 @@ export const getOrders = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Block or unblock a user or technician
- * @route   PUT /api/admin/users/:id/block
- * @access  Private (Admin)
- */
 export const toggleBlockUser = async (req, res, next) => {
   try {
     if (req.params.id === req.user._id.toString()) {
@@ -420,11 +390,6 @@ export const toggleBlockUser = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Delete a user or technician
- * @route   DELETE /api/admin/users/:id
- * @access  Private (Admin)
- */
 export const deleteUser = async (req, res, next) => {
   try {
     if (req.params.id === req.user._id.toString()) {

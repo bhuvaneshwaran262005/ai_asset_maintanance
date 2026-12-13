@@ -5,11 +5,6 @@ import Notification from '../models/Notification.js';
 import { getIO } from '../config/socket.js';
 import { startOrderMatching, clearOrderTimers } from '../utils/orderMatcher.js';
 
-/**
- * @desc    Create a new service booking order and notify nearby technicians
- * @route   POST /api/orders
- * @access  Private (User)
- */
 export const createOrder = async (req, res, next) => {
   try {
     const {
@@ -69,11 +64,6 @@ export const createOrder = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get orders belonging to the logged-in user
- * @route   GET /api/orders/my
- * @access  Private (User)
- */
 export const getMyOrders = async (req, res, next) => {
   try {
     const orders = await Order.find({ user: req.user._id })
@@ -95,11 +85,6 @@ export const getMyOrders = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Get single order detail (owner, assigned technician, or admin)
- * @route   GET /api/orders/:id
- * @access  Private
- */
 export const getOrderById = async (req, res, next) => {
   try {
     const order = await Order.findById(req.params.id)
@@ -141,11 +126,6 @@ export const getOrderById = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Cancel a pending order (user only)
- * @route   PUT /api/orders/:id/cancel
- * @access  Private (User)
- */
 export const cancelOrder = async (req, res, next) => {
   try {
     const order = await Order.findOneAndUpdate(
@@ -196,11 +176,6 @@ export const cancelOrder = async (req, res, next) => {
   }
 };
 
-/**
- * @desc    Submit rating and review for a completed order
- * @route   POST /api/orders/:id/review
- * @access  Private (User)
- */
 export const reviewOrder = async (req, res, next) => {
   try {
     const { rating, review } = req.body;

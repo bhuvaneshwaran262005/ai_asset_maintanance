@@ -4,13 +4,8 @@ import Notification from '../models/Notification.js';
 import { getIO } from '../config/socket.js';
 import { calculateDistanceKm, extractApproximateArea } from './distance.js';
 
-// Keep track of active widen & expiry timers per orderId
 const activeTimers = new Map();
 
-/**
- * Clear pending widen/expiry timers for an order once accepted, cancelled, or expired.
- * @param {string} orderId
- */
 export const clearOrderTimers = (orderId) => {
   const key = orderId.toString();
   const timers = activeTimers.get(key);
@@ -21,9 +16,6 @@ export const clearOrderTimers = (orderId) => {
   }
 };
 
-/**
- * Query eligible technicians within radiusKm using MongoDB $near.
- */
 export const findNearbyTechnicians = async ({
   coordinates,
   serviceItemId,
@@ -53,10 +45,6 @@ export const findNearbyTechnicians = async ({
   return User.find(query).select('_id name location');
 };
 
-/**
- * Notify a list of technicians about a pending order via Socket.io and Notification docs.
- * Intentionally omits customer phone and exact street address.
- */
 const notifyTechniciansForOrder = async (order, technicians) => {
   if (!technicians || technicians.length === 0) return [];
 
@@ -97,8 +85,6 @@ const notifyTechniciansForOrder = async (order, technicians) => {
     newlyNotifiedIds.push(tech._id);
   }
 
-  // Persist Order.notifiedTechnicians and Notification docs BEFORE emitting socket events
-  // so any immediate REST fetch triggered by the socket sees committed DB state.
   if (newlyNotifiedIds.length > 0) {
     await Order.findByIdAndUpdate(order._id, {
       $addToSet: { notifiedTechnicians: { $each: newlyNotifiedIds } },
@@ -122,10 +108,6 @@ const notifyTechniciansForOrder = async (order, technicians) => {
   return newlyNotifiedIds;
 };
 
-/**
- * Run staged geospatial matching (RADIUS_START_KM -> RADIUS_MAX_KM -> ORDER_EXPIRY_MINUTES).
- * @param {import('mongoose').Document} order
- */
 export const startOrderMatching = async (order) => {
   const startRadiusKm = Number(process.env.RADIUS_START_KM) || 5;
   const maxRadiusKm = Number(process.env.RADIUS_MAX_KM) || 10;
@@ -135,7 +117,6 @@ export const startOrderMatching = async (order) => {
   const coordinates = order.customerLocation?.coordinates;
   if (!coordinates || coordinates.length !== 2) return;
 
-  // Stage 1: Notify technicians within initial radius (default 5 km)
   try {
     const initialTechs = await findNearbyTechnicians({
       coordinates,
@@ -147,7 +128,6 @@ export const startOrderMatching = async (order) => {
     console.error('Stage 1 technician matching failed:', err.message);
   }
 
-  // Stage 2: Widen radius after 60s if still pending
   const widenTimer = setTimeout(async () => {
     try {
       const currentOrder = await Order.findById(order._id);
@@ -171,7 +151,6 @@ export const startOrderMatching = async (order) => {
     }
   }, widenDelayMs);
 
-  // Stage 3: Expire order if unaccepted after ORDER_EXPIRY_MINUTES
   const expiryTimer = setTimeout(async () => {
     try {
       const expiredOrder = await Order.findOneAndUpdate(

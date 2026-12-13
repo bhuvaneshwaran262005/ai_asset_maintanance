@@ -10,10 +10,6 @@ const UPI_APPS = [
   { id: 'bhim', label: 'BHIM UPI', suffix: '@upi' },
 ];
 
-/**
- * Razorpay UPI Sandbox Checkout Modal shown when RAZORPAY_KEY_ID is not yet
- * configured in backend/.env so UPI payments can be tested end-to-end immediately.
- */
 const RazorpayUpiModal = ({ session, onClose, onSuccess, onError }) => {
   const [selectedApp, setSelectedApp] = useState('gpay');
   const [upiId, setUpiId] = useState('customer@okaxis');
@@ -56,19 +52,24 @@ const RazorpayUpiModal = ({ session, onClose, onSuccess, onError }) => {
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
-        {/* Razorpay Header */}
+
         <div className="bg-gradient-to-r from-blue-700 to-indigo-700 text-white px-5 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center font-extrabold text-lg">
               R
             </div>
+
             <div>
               <p className="text-sm font-bold leading-tight">Razorpay UPI</p>
+
               <p className="text-[11px] text-blue-100">
                 Test Sandbox • Asset Management
               </p>
+
             </div>
+
           </div>
+
           <button
             type="button"
             onClick={onClose}
@@ -77,25 +78,31 @@ const RazorpayUpiModal = ({ session, onClose, onSuccess, onError }) => {
           >
             <X className="w-5 h-5" />
           </button>
+
         </div>
 
         <form onSubmit={handleConfirmPayment} className="p-5 space-y-5">
           <div className="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <div>
               <p className="text-xs text-slate-500">{session.itemLabel}</p>
+
               <p className="text-xs font-mono text-slate-400 mt-0.5">
                 {session.razorpayOrderId}
               </p>
+
             </div>
+
             <p className="text-xl font-extrabold text-slate-900">
               {formatCurrency(session.payableAmount)}
             </p>
+
           </div>
 
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
               Choose UPI App
             </p>
+
             <div className="grid grid-cols-2 gap-2">
               {UPI_APPS.map((app) => (
                 <button
@@ -111,14 +118,17 @@ const RazorpayUpiModal = ({ session, onClose, onSuccess, onError }) => {
                   <Smartphone className="w-4 h-4 flex-shrink-0" />
                   {app.label}
                 </button>
+
               ))}
             </div>
+
           </div>
 
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
               Enter UPI ID / VPA
             </label>
+
             <input
               type="text"
               required
@@ -144,9 +154,13 @@ const RazorpayUpiModal = ({ session, onClose, onSuccess, onError }) => {
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
             Secured by Razorpay • Add RAZORPAY_KEY_ID in backend/.env for live keys
           </p>
+
         </form>
+
       </div>
+
     </div>
+
   );
 };
 

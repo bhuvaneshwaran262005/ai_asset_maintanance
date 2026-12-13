@@ -42,6 +42,7 @@ const UserProfile = () => {
   return (
     <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
       <h1 className="text-xl font-bold text-slate-900">My Profile</h1>
+
       <p className="text-sm text-slate-500 mt-1">
         Keep your contact and default location updated for faster service bookings.
       </p>
@@ -51,6 +52,7 @@ const UserProfile = () => {
           <label className="block text-sm font-medium text-slate-700 mb-1">
             Email
           </label>
+
           <input
             type="text"
             value={user?.email || ''}
@@ -64,6 +66,7 @@ const UserProfile = () => {
             <label className="block text-sm font-medium text-slate-700 mb-1">
               Full Name
             </label>
+
             <input
               type="text"
               required
@@ -77,6 +80,7 @@ const UserProfile = () => {
             <label className="block text-sm font-medium text-slate-700 mb-1">
               Phone Number
             </label>
+
             <input
               type="text"
               required
@@ -85,12 +89,14 @@ const UserProfile = () => {
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
+
         </div>
 
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-1">
             Address
           </label>
+
           <input
             type="text"
             required
@@ -104,6 +110,7 @@ const UserProfile = () => {
           <label className="block text-sm font-medium text-slate-700 mb-1">
             Default Location
           </label>
+
           <MapView
             lat={form.lat}
             lng={form.lng}
@@ -111,6 +118,7 @@ const UserProfile = () => {
             heightClass="h-56"
             onLocationChange={(lat, lng) => setForm((f) => ({ ...f, lat, lng }))}
           />
+
         </div>
 
         <button
@@ -120,8 +128,11 @@ const UserProfile = () => {
         >
           {saving ? 'Saving...' : 'Save Changes'}
         </button>
+
       </form>
+
     </div>
+
   );
 };
 

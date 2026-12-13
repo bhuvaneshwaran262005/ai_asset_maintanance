@@ -11,7 +11,6 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Crosshair, Navigation } from 'lucide-react';
 
-// Fix default Leaflet marker assets under Vite
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
@@ -55,12 +54,6 @@ const ClickPicker = ({ onPick }) => {
   return null;
 };
 
-/**
- * Reusable OpenStreetMap / React-Leaflet Map component.
- * Supports:
- * 1) Interactive location picking (`selectable=true`, `lat`, `lng`, `onLocationChange`)
- * 2) Live tracking view (`customerCoords: [lat, lng]`, `technicianCoords: [lat, lng]`, `showNavigate`)
- */
 const MapView = ({
   lat,
   lng,
@@ -85,7 +78,7 @@ const MapView = ({
         );
       },
       () => {
-        // Geolocation denied/unavailable; user can click map manually
+
       },
       { enableHighAccuracy: true, timeout: 8000 }
     );
@@ -107,8 +100,11 @@ const MapView = ({
               <Crosshair className="w-3.5 h-3.5" />
               Use GPS Location
             </button>
+
             <span>or click anywhere on map ({defaultLat.toFixed(4)}, {defaultLng.toFixed(4)})</span>
+
           </div>
+
         )}
 
         {showNavigate && (
@@ -121,6 +117,7 @@ const MapView = ({
             <Navigation className="w-3.5 h-3.5" />
             Navigate in Google Maps
           </a>
+
         )}
       </div>
 
@@ -135,26 +132,37 @@ const MapView = ({
           {selectable && onLocationChange && (
             <>
               <ClickPicker onPick={onLocationChange} />
+
               <Marker position={[defaultLat, defaultLng]}>
                 <Popup>Selected Location</Popup>
+
               </Marker>
+
             </>
+
           )}
 
           {!selectable && customerCoords && (
             <Marker position={customerCoords} icon={customerPin}>
               <Popup>Customer Service Location</Popup>
+
             </Marker>
+
           )}
 
           {!selectable && technicianCoords && (
             <Marker position={technicianCoords} icon={techPin}>
               <Popup>Technician Current Location</Popup>
+
             </Marker>
+
           )}
         </MapContainer>
+
       </div>
+
     </div>
+
   );
 };
 

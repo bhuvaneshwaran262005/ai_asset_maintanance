@@ -25,9 +25,6 @@ const getAudioContext = () => {
   return sharedAudioCtx;
 };
 
-/**
- * Play a crisp alert chime using Web AudioContext (unlocked on first interaction).
- */
 export const playNotificationChime = (urgent = false) => {
   try {
     const ctx = getAudioContext();
@@ -70,7 +67,7 @@ const vibrateDevice = () => {
       navigator.vibrate([220, 100, 220]);
     }
   } catch {
-    // Ignore on unsupported browsers
+
   }
 };
 
@@ -125,7 +122,6 @@ export const SocketProvider = ({ children }) => {
     }
   }, []);
 
-  // Unlock browser AudioContext on first user interaction
   useEffect(() => {
     window.addEventListener('pointerdown', unlockAudio);
     window.addEventListener('keydown', unlockAudio);
@@ -154,7 +150,7 @@ export const SocketProvider = ({ children }) => {
         setUnreadCount(data.data.unreadCount || 0);
       }
     } catch {
-      // ignore fetch errors
+
     }
   }, [token]);
 
@@ -169,8 +165,7 @@ export const SocketProvider = ({ children }) => {
       const { data } = await api.get('/technician/requests');
       if (data.success) {
         const list = data.data || [];
-        // If this is NOT the very first load, check for any newly matched request
-        // (e.g., Stage 2 widening or background tab wakeup) and alert with sound!
+
         if (initialSyncDoneRef.current) {
           const newlyDiscovered = list.filter(
             (item) => !seenRequestIdsRef.current.has(item._id)
@@ -195,7 +190,7 @@ export const SocketProvider = ({ children }) => {
         setIncomingRequests(list);
       }
     } catch {
-      // ignore fetch errors
+
     }
   }, [token, userRole]);
 
@@ -214,7 +209,7 @@ export const SocketProvider = ({ children }) => {
       );
       setUnreadCount((c) => Math.max(0, c - 1));
     } catch {
-      // ignore
+
     }
   };
 
@@ -224,7 +219,7 @@ export const SocketProvider = ({ children }) => {
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
       setUnreadCount(0);
     } catch {
-      // ignore
+
     }
   };
 
@@ -446,8 +441,6 @@ export const SocketProvider = ({ children }) => {
       setSyncTick((t) => t + 1);
     });
 
-    // Focus/visibility recovery + 4s lightweight safety-net sync
-    // guarantees zero missed updates for both users and technicians even on mobile sleep.
     const syncAll = () => {
       fetchNotifications();
       setSyncTick((t) => t + 1);
@@ -502,6 +495,7 @@ export const SocketProvider = ({ children }) => {
     >
       {children}
     </SocketContext.Provider>
+
   );
 };
 
