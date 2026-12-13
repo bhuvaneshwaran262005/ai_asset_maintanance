@@ -11,6 +11,9 @@ import {
   Users,
   BarChart3,
   Package,
+  Laptop,
+  CreditCard,
+  HelpCircle,
 } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
@@ -26,6 +29,9 @@ import UserDashboard from './pages/user/Dashboard';
 import ItemForm from './pages/user/ItemForm';
 import MyOrders from './pages/user/MyOrders';
 import OrderDetail from './pages/user/OrderDetail';
+import MyDevices from './pages/user/MyDevices';
+import Payments from './pages/user/Payments';
+import Support from './pages/user/Support';
 import UserProfile from './pages/user/Profile';
 
 import TechnicianDashboard from './pages/technician/Dashboard';
@@ -45,6 +51,9 @@ import AdminReports from './pages/admin/Reports';
 const USER_LINKS = [
   { to: '/dashboard', label: 'Book Service', icon: LayoutDashboard, end: true },
   { to: '/my-orders', label: 'My Orders', icon: ClipboardList },
+  { to: '/my-devices', label: 'My Devices', icon: Laptop },
+  { to: '/payments', label: 'Payments', icon: CreditCard },
+  { to: '/support', label: 'Support', icon: HelpCircle },
   { to: '/profile', label: 'Profile', icon: UserIcon },
 ];
 
@@ -99,6 +108,12 @@ function App() {
                 <Route path="/my-orders" element={<MyOrders />} />
 
                 <Route path="/orders/:id" element={<OrderDetail />} />
+
+                <Route path="/my-devices" element={<MyDevices />} />
+
+                <Route path="/payments" element={<Payments />} />
+
+                <Route path="/support" element={<Support />} />
 
                 <Route path="/profile" element={<UserProfile />} />
 

@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import OrderForm from '../../components/OrderForm';
-import { getItemIconComponent } from '../../utils/helpers';
+import { DEFAULT_ITEM_IMAGE, getItemImageUrl } from '../../utils/helpers';
 
 const ItemForm = () => {
   const { itemId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -61,7 +62,7 @@ const ItemForm = () => {
     );
   }
 
-  const Icon = getItemIconComponent(item.icon || item.name);
+  const imageSrc = getItemImageUrl(item);
 
   return (
     <div className="max-w-3xl mx-auto space-y-5">
@@ -75,9 +76,14 @@ const ItemForm = () => {
 
       <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
         <div className="flex items-center gap-4 pb-6 mb-6 border-b border-slate-100">
-          <div className="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
-            <Icon className="w-6 h-6" />
-          </div>
+          <img
+            src={imageSrc}
+            alt={item.name}
+            onError={(e) => {
+              e.currentTarget.src = DEFAULT_ITEM_IMAGE;
+            }}
+            className="w-16 h-16 rounded-xl object-cover border border-slate-200 flex-shrink-0"
+          />
 
           <div>
             <h1 className="text-xl font-bold text-slate-900">
@@ -95,6 +101,8 @@ const ItemForm = () => {
         <OrderForm
           item={item}
           initialUser={user}
+          prefillModel={location.state?.prefillModel || ''}
+          prefillSpec={location.state?.prefillSpec || ''}
           onSubmit={handleCreateOrder}
           submitting={submitting}
         />

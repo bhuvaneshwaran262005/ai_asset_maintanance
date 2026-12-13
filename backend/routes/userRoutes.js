@@ -5,6 +5,9 @@ import {
   getNotifications,
   markNotificationRead,
   markAllNotificationsRead,
+  getSavedDevices,
+  addSavedDevice,
+  deleteSavedDevice,
 } from '../controllers/userController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validate.js';
@@ -27,5 +30,17 @@ router.put(
 router.get('/notifications', getNotifications);
 router.put('/notifications/read-all', markAllNotificationsRead);
 router.put('/notifications/:id/read', markNotificationRead);
+
+router.get('/devices', getSavedDevices);
+router.post(
+  '/devices',
+  [
+    body('serviceItem').notEmpty().withMessage('Service item is required'),
+    body('brandModel').trim().notEmpty().withMessage('Brand & model is required'),
+  ],
+  validate,
+  addSavedDevice
+);
+router.delete('/devices/:deviceId', deleteSavedDevice);
 
 export default router;

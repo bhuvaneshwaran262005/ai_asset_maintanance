@@ -1,15 +1,37 @@
-import {
-  Laptop,
-  Tv,
-  Refrigerator,
-  Fan,
-  Wind,
-  WashingMachine,
-  Microwave,
-  Wrench,
-  Smartphone,
-  Cpu,
-} from 'lucide-react';
+export const DEFAULT_ITEM_IMAGE = '/items/default.svg';
+
+const ITEM_IMAGE_MAP = {
+  laptop: '/items/laptop.jpg',
+  tv: '/items/tv.jpg',
+  fridge: '/items/fridge.jpg',
+  refrigerator: '/items/fridge.jpg',
+  fan: '/items/fan.jpg',
+  ac: '/items/ac.jpg',
+  'washing machine': '/items/washing-machine.jpg',
+  'washing-machine': '/items/washing-machine.jpg',
+  microwave: '/items/microwave.jpg',
+  smartphone: '/items/smartphone.jpg',
+  printer: '/items/printer.jpg',
+  'water purifier': '/items/water-purifier.jpg',
+  'water-purifier': '/items/water-purifier.jpg',
+  geyser: '/items/geyser.jpg',
+  'inverter & ups': '/items/inverter.jpg',
+  inverter: '/items/inverter.jpg',
+};
+
+export const getItemImageUrl = (itemOrName) => {
+  if (itemOrName && typeof itemOrName === 'object' && itemOrName.image) {
+    return itemOrName.image;
+  }
+  const key = (
+    typeof itemOrName === 'string'
+      ? itemOrName
+      : itemOrName?.name || itemOrName?.itemName || ''
+  )
+    .toLowerCase()
+    .trim();
+  return ITEM_IMAGE_MAP[key] || DEFAULT_ITEM_IMAGE;
+};
 
 export const STATUS_STYLES = {
   pending: {
@@ -42,24 +64,7 @@ export const STATUS_STYLES = {
   },
 };
 
-export const ICON_MAP = {
-  laptop: Laptop,
-  tv: Tv,
-  fridge: Refrigerator,
-  refrigerator: Refrigerator,
-  fan: Fan,
-  ac: Wind,
-  'washing-machine': WashingMachine,
-  microwave: Microwave,
-  smartphone: Smartphone,
-  cpu: Cpu,
-  wrench: Wrench,
-};
 
-export const getItemIconComponent = (iconKey) => {
-  const normalized = (iconKey || 'wrench').toLowerCase().trim();
-  return ICON_MAP[normalized] || Wrench;
-};
 
 export const formatCurrency = (val) => {
   const num = Number(val) || 0;

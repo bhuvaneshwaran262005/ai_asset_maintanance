@@ -17,7 +17,7 @@ export const getIncomingRequests = async (req, res, next) => {
       rejectedBy: { $ne: techId },
     })
       .sort({ createdAt: -1 })
-      .populate('serviceItem', 'name icon');
+      .populate('serviceItem', 'name image');
 
     const safeRequests = orders.map((order) => ({
       _id: order._id,

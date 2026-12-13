@@ -2,22 +2,28 @@ import { Link } from 'react-router-dom';
 import { Calendar, Star, UserCheck } from 'lucide-react';
 import {
   STATUS_STYLES,
+  DEFAULT_ITEM_IMAGE,
   formatCurrency,
   formatDateTime,
-  getItemIconComponent,
+  getItemImageUrl,
 } from '../utils/helpers';
 
 const OrderCard = ({ order, linkTo, onCancel }) => {
   const statusInfo = STATUS_STYLES[order.status] || STATUS_STYLES.pending;
-  const Icon = getItemIconComponent(order.serviceItem?.icon || order.itemName);
+  const imageSrc = getItemImageUrl(order.serviceItem || order.itemName);
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center flex-shrink-0">
-            <Icon className="w-5 h-5" />
-          </div>
+          <img
+            src={imageSrc}
+            alt={order.itemName}
+            onError={(e) => {
+              e.currentTarget.src = DEFAULT_ITEM_IMAGE;
+            }}
+            className="w-12 h-12 rounded-xl object-cover border border-slate-200 flex-shrink-0"
+          />
 
           <div>
             <h3 className="font-bold text-slate-900">

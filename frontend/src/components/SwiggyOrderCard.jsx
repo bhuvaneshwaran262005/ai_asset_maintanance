@@ -1,8 +1,12 @@
 import { MapPin, Check, X, Clock, BellRing } from 'lucide-react';
-import { formatDateTime, getItemIconComponent } from '../utils/helpers';
+import {
+  DEFAULT_ITEM_IMAGE,
+  formatDateTime,
+  getItemImageUrl,
+} from '../utils/helpers';
 
 const SwiggyOrderCard = ({ request, onAccept, onReject, busy = false }) => {
-  const Icon = getItemIconComponent(request.serviceItem?.icon || request.itemName);
+  const imageSrc = getItemImageUrl(request.serviceItem || request.itemName);
 
   return (
     <div className="bg-white rounded-2xl border-2 border-emerald-500 shadow-lg overflow-hidden">
@@ -30,9 +34,14 @@ const SwiggyOrderCard = ({ request, onAccept, onReject, busy = false }) => {
       <div className="p-4 sm:p-5 space-y-4">
 
         <div className="flex items-start gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0 border border-emerald-100">
-            <Icon className="w-6 h-6" />
-          </div>
+          <img
+            src={imageSrc}
+            alt={request.itemName}
+            onError={(e) => {
+              e.currentTarget.src = DEFAULT_ITEM_IMAGE;
+            }}
+            className="w-14 h-14 rounded-xl object-cover border border-emerald-200 flex-shrink-0"
+          />
 
           <div className="flex-1 min-w-0">
             <h3 className="text-lg font-bold text-slate-900 leading-tight">

@@ -59,7 +59,7 @@ export const createOrder = async (req, res, next) => {
     await startOrderMatching(order);
 
     const populatedOrder = await Order.findById(order._id)
-      .populate('serviceItem', 'name icon')
+      .populate('serviceItem', 'name image')
       .select('-notifiedTechnicians -rejectedBy');
 
     res.status(201).json({
@@ -76,7 +76,7 @@ export const getMyOrders = async (req, res, next) => {
   try {
     const orders = await Order.find({ user: req.user._id })
       .sort({ createdAt: -1 })
-      .populate('serviceItem', 'name icon')
+      .populate('serviceItem', 'name image')
       .populate(
         'technician',
         'name phone experience bio averageRating totalRatings location'

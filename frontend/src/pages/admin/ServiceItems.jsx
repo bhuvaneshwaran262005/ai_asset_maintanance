@@ -2,20 +2,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Plus, Edit2, Trash2, CheckCircle, XCircle } from 'lucide-react';
 import api from '../../api/axios';
-import { getItemIconComponent } from '../../utils/helpers';
-
-const ICON_OPTIONS = [
-  'laptop',
-  'tv',
-  'fridge',
-  'fan',
-  'ac',
-  'washing-machine',
-  'microwave',
-  'smartphone',
-  'cpu',
-  'wrench',
-];
+import { DEFAULT_ITEM_IMAGE, getItemImageUrl } from '../../utils/helpers';
 
 const AdminServiceItems = () => {
   const [items, setItems] = useState([]);
@@ -23,7 +10,7 @@ const AdminServiceItems = () => {
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState({
     name: '',
-    icon: 'wrench',
+    image: '',
     description: '',
     isActive: true,
   });
@@ -45,7 +32,7 @@ const AdminServiceItems = () => {
 
   const resetForm = () => {
     setEditingId(null);
-    setForm({ name: '', icon: 'wrench', description: '', isActive: true });
+    setForm({ name: '', image: '', description: '', isActive: true });
   };
 
   const handleSubmit = async (e) => {
@@ -69,7 +56,7 @@ const AdminServiceItems = () => {
     setEditingId(item._id);
     setForm({
       name: item.name,
-      icon: item.icon || 'wrench',
+      image: item.image || '',
       description: item.description || '',
       isActive: item.isActive,
     });
@@ -108,7 +95,6 @@ const AdminServiceItems = () => {
         <p className="text-sm text-slate-500 mt-1">
           Add, edit, enable, or remove electronics categories offered to customers.
         </p>
-
       </div>
 
       <form
@@ -125,22 +111,17 @@ const AdminServiceItems = () => {
             required
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            placeholder="Item name (e.g. Printer)"
+            placeholder="Item name (e.g. Smartwatch)"
             className="px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-brand-500"
           />
 
-          <select
-            value={form.icon}
-            onChange={(e) => setForm({ ...form, icon: e.target.value })}
-            className="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none"
-          >
-            {ICON_OPTIONS.map((ic) => (
-              <option key={ic} value={ic}>
-                Icon: {ic}
-              </option>
-
-            ))}
-          </select>
+          <input
+            type="text"
+            value={form.image}
+            onChange={(e) => setForm({ ...form, image: e.target.value })}
+            placeholder="Image path or URL (e.g. /items/laptop.jpg)"
+            className="px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-brand-500"
+          />
 
           <input
             type="text"
@@ -171,7 +152,6 @@ const AdminServiceItems = () => {
               >
                 Cancel
               </button>
-
             )}
             <button
               type="submit"
@@ -180,11 +160,8 @@ const AdminServiceItems = () => {
               <Plus className="w-4 h-4" />
               {editingId ? 'Update Item' : 'Add Item'}
             </button>
-
           </div>
-
         </div>
-
       </form>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -192,21 +169,28 @@ const AdminServiceItems = () => {
           <div className="h-32 bg-white rounded-2xl border border-slate-200 animate-pulse" />
         ) : (
           items.map((item) => {
-            const Icon = getItemIconComponent(item.icon || item.name);
+            const imageSrc = getItemImageUrl(item);
             return (
               <div
                 key={item._id}
-                className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4"
+                className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col justify-between"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
-                      <Icon className="w-5 h-5" />
-                    </div>
+                <div className="h-36 w-full bg-slate-100 overflow-hidden">
+                  <img
+                    src={imageSrc}
+                    alt={item.name}
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.src = DEFAULT_ITEM_IMAGE;
+                    }}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
 
-                    <div>
+                <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
                       <h3 className="font-bold text-slate-900">{item.name}</h3>
-
                       <span
                         className={`text-xs font-semibold ${
                           item.isActive ? 'text-emerald-600' : 'text-slate-400'
@@ -214,60 +198,51 @@ const AdminServiceItems = () => {
                       >
                         {item.isActive ? 'Active' : 'Disabled'}
                       </span>
-
                     </div>
-
+                    <p className="text-xs text-slate-500 mt-1">
+                      {item.description || 'No description'}
+                    </p>
                   </div>
 
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleActive(item)}
+                      className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100"
+                      title={item.isActive ? 'Disable' : 'Enable'}
+                    >
+                      {item.isActive ? (
+                        <XCircle className="w-4 h-4 text-amber-600" />
+                      ) : (
+                        <CheckCircle className="w-4 h-4 text-emerald-600" />
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(item)}
+                      className="p-1.5 rounded-lg text-brand-600 hover:bg-brand-50"
+                      title="Edit"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(item)}
+                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
+                      title="Delete"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
-
-                <p className="text-xs text-slate-500">
-                  {item.description || 'No description'}
-                </p>
-
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                  <button
-                    type="button"
-                    onClick={() => handleToggleActive(item)}
-                    className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100"
-                    title={item.isActive ? 'Disable' : 'Enable'}
-                  >
-                    {item.isActive ? (
-                      <XCircle className="w-4 h-4 text-amber-600" />
-                    ) : (
-                      <CheckCircle className="w-4 h-4 text-emerald-600" />
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleEdit(item)}
-                    className="p-1.5 rounded-lg text-brand-600 hover:bg-brand-50"
-                    title="Edit"
-                  >
-                    <Edit2 className="w-4 h-4" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(item)}
-                    className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
-                    title="Delete"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-
-                </div>
-
               </div>
-
             );
           })
         )}
       </div>
-
     </div>
-
   );
 };
 

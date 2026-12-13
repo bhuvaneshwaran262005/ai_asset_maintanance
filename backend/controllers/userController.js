@@ -1,4 +1,5 @@
 import User from '../models/User.js';
+import ServiceItem from '../models/ServiceItem.js';
 import Notification from '../models/Notification.js';
 import { sanitizeUser } from './authController.js';
 
@@ -115,6 +116,83 @@ export const markAllNotificationsRead = async (req, res, next) => {
       success: true,
       message: 'All notifications marked as read',
       data: null,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const getSavedDevices = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user._id)
+      .select('savedDevices')
+      .populate('savedDevices.serviceItem', 'name image');
+
+    res.json({
+      success: true,
+      message: 'Saved devices fetched',
+      data: user?.savedDevices || [],
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const addSavedDevice = async (req, res, next) => {
+  try {
+    const { serviceItem, brandModel, serialNumber, warrantyUntil, notes } =
+      req.body;
+
+    const itemDoc = await ServiceItem.findById(serviceItem);
+    if (!itemDoc) {
+      return res.status(404).json({
+        success: false,
+        message: 'Service item not found',
+        data: null,
+      });
+    }
+
+    const deviceEntry = {
+      serviceItem: itemDoc._id,
+      itemName: itemDoc.name,
+      brandModel,
+      serialNumber: serialNumber || '',
+      warrantyUntil: warrantyUntil ? new Date(warrantyUntil) : undefined,
+      notes: notes || '',
+    };
+
+    const updatedUser = await User.findByIdAndUpdate(
+      req.user._id,
+      { $push: { savedDevices: deviceEntry } },
+      { new: true, runValidators: true }
+    )
+      .select('savedDevices')
+      .populate('savedDevices.serviceItem', 'name image');
+
+    res.status(201).json({
+      success: true,
+      message: 'Device added to My Devices',
+      data: updatedUser.savedDevices,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const deleteSavedDevice = async (req, res, next) => {
+  try {
+    const updatedUser = await User.findByIdAndUpdate(
+      req.user._id,
+      { $pull: { savedDevices: { _id: req.params.deviceId } } },
+      { new: true }
+    )
+      .select('savedDevices')
+      .populate('savedDevices.serviceItem', 'name image');
+
+    res.json({
+      success: true,
+      message: 'Device removed from My Devices',
+      data: updatedUser.savedDevices,
     });
   } catch (err) {
     next(err);
