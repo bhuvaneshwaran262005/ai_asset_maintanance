@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Asset Management — Electronics Service-Booking Platform
 
 A full-stack MERN (MongoDB, Express, React, Node.js) + Socket.io application for booking, dispatching, tracking, and managing electronics repair services.
@@ -230,3 +231,6 @@ The frontend runs on `http://localhost:5173` (and automatically exposes your LAN
 5. **Atomic Accept & Workflow**: Have the technician click **Accept Job**. Verify customer details & Google Maps navigation unlock, then step through **Mark as Reached** -> **Start Service** -> **Complete Service** with amount & payment method.
 6. **Review & Print Invoice**: On the user's `/orders/:id`, verify timeline timestamps, live map updates, printable invoice, and 5-star review updating the technician's average rating.
 7. **Admin Charts & CSV Export**: Log in as Admin, inspect `/admin` Recharts dashboards, test user blocking, service item CRUD, and CSV download on `/admin/reports`.
+=======
+# ai_asset_maintanance
+>>>>>>> e3058a075bb2b49ce27ae2c3ac38cb5fb624f66e
