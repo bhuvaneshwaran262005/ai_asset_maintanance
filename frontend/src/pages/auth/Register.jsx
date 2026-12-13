@@ -20,7 +20,13 @@ const Register = () => {
     email: '',
     password: '',
     phone: '',
+    alternatePhone: '',
     address: '',
+    landmark: '',
+    city: '',
+    pincode: '',
+    propertyType: 'home',
+    preferredTimeSlot: 'anytime',
     experience: '',
     bio: '',
     lat: 28.6139,
@@ -84,7 +90,13 @@ const Register = () => {
         email: form.email.trim(),
         password: form.password,
         phone: form.phone.trim(),
+        alternatePhone: form.alternatePhone.trim(),
         address: form.address.trim(),
+        landmark: form.landmark.trim(),
+        city: form.city.trim(),
+        pincode: form.pincode.trim(),
+        propertyType: form.propertyType,
+        preferredTimeSlot: form.preferredTimeSlot,
         role,
         location: {
           type: 'Point',
@@ -262,7 +274,7 @@ const Register = () => {
               type="text"
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
-              placeholder="Street, Area, City"
+              placeholder="House / Flat No., Street, Area"
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none"
             />
             {errors.address && (
@@ -270,6 +282,104 @@ const Register = () => {
 
             )}
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Alternate Phone (Optional)
+              </label>
+              <input
+                type="text"
+                value={form.alternatePhone}
+                onChange={(e) =>
+                  setForm({ ...form, alternatePhone: e.target.value })
+                }
+                placeholder="Backup contact number"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Nearby Landmark (Optional)
+              </label>
+              <input
+                type="text"
+                value={form.landmark}
+                onChange={(e) => setForm({ ...form, landmark: e.target.value })}
+                placeholder="e.g. Near Metro Gate 2"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                City (Optional)
+              </label>
+              <input
+                type="text"
+                value={form.city}
+                onChange={(e) => setForm({ ...form, city: e.target.value })}
+                placeholder="e.g. Chennai"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                PIN / Postal Code (Optional)
+              </label>
+              <input
+                type="text"
+                value={form.pincode}
+                onChange={(e) => setForm({ ...form, pincode: e.target.value })}
+                placeholder="e.g. 600001"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none"
+              />
+            </div>
+          </div>
+
+          {role === 'user' && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Property Type
+                </label>
+                <select
+                  value={form.propertyType}
+                  onChange={(e) =>
+                    setForm({ ...form, propertyType: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white outline-none"
+                >
+                  <option value="home">Independent Home</option>
+                  <option value="apartment">Apartment / Flat</option>
+                  <option value="office">Office</option>
+                  <option value="shop">Shop / Commercial</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Preferred Visit Time
+                </label>
+                <select
+                  value={form.preferredTimeSlot}
+                  onChange={(e) =>
+                    setForm({ ...form, preferredTimeSlot: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white outline-none"
+                >
+                  <option value="anytime">Anytime (Flexible)</option>
+                  <option value="morning">Morning (9 AM - 12 PM)</option>
+                  <option value="afternoon">Afternoon (12 PM - 4 PM)</option>
+                  <option value="evening">Evening (4 PM - 8 PM)</option>
+                </select>
+              </div>
+            </div>
+          )}
 
           {role === 'technician' && (
             <div className="space-y-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">

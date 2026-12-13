@@ -8,7 +8,11 @@ const OrderForm = ({ item, initialUser, onSubmit, submitting }) => {
     specification: '',
     complaint: '',
     customerPhone: initialUser?.phone || '',
+    alternatePhone: initialUser?.alternatePhone || '',
     customerAddress: initialUser?.address || '',
+    landmark: initialUser?.landmark || '',
+    propertyType: initialUser?.propertyType || 'home',
+    preferredTimeSlot: initialUser?.preferredTimeSlot || 'anytime',
     lat: initialCoords[1] || 28.6139,
     lng: initialCoords[0] || 77.209,
   });
@@ -36,7 +40,11 @@ const OrderForm = ({ item, initialUser, onSubmit, submitting }) => {
       specification: form.specification.trim(),
       complaint: form.complaint.trim(),
       customerPhone: form.customerPhone.trim(),
+      alternatePhone: form.alternatePhone.trim(),
       customerAddress: form.customerAddress.trim(),
+      landmark: form.landmark.trim(),
+      propertyType: form.propertyType,
+      preferredTimeSlot: form.preferredTimeSlot,
       customerLocation: {
         type: 'Point',
         coordinates: [Number(form.lng), Number(form.lat)],
@@ -151,6 +159,72 @@ const OrderForm = ({ item, initialUser, onSubmit, submitting }) => {
           )}
         </div>
 
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">
+            Alternate Phone (Optional)
+          </label>
+          <input
+            type="text"
+            value={form.alternatePhone}
+            onChange={(e) =>
+              setForm({ ...form, alternatePhone: e.target.value })
+            }
+            placeholder="Backup phone number"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">
+            Nearby Landmark (Optional)
+          </label>
+          <input
+            type="text"
+            value={form.landmark}
+            onChange={(e) => setForm({ ...form, landmark: e.target.value })}
+            placeholder="e.g. Near SBI ATM / Gate 2"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">
+            Property Type
+          </label>
+          <select
+            value={form.propertyType}
+            onChange={(e) => setForm({ ...form, propertyType: e.target.value })}
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white outline-none"
+          >
+            <option value="home">Independent Home</option>
+            <option value="apartment">Apartment / Flat</option>
+            <option value="office">Office</option>
+            <option value="shop">Shop / Commercial</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1">
+            Preferred Visit Slot
+          </label>
+          <select
+            value={form.preferredTimeSlot}
+            onChange={(e) =>
+              setForm({ ...form, preferredTimeSlot: e.target.value })
+            }
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white outline-none"
+          >
+            <option value="anytime">Anytime (Flexible)</option>
+            <option value="morning">Morning (9 AM - 12 PM)</option>
+            <option value="afternoon">Afternoon (12 PM - 4 PM)</option>
+            <option value="evening">Evening (4 PM - 8 PM)</option>
+          </select>
+        </div>
       </div>
 
       <div>

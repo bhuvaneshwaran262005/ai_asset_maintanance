@@ -13,7 +13,11 @@ export const createOrder = async (req, res, next) => {
       specification,
       complaint,
       customerPhone,
+      alternatePhone,
       customerAddress,
+      landmark,
+      preferredTimeSlot,
+      propertyType,
       customerLocation,
     } = req.body;
 
@@ -39,7 +43,11 @@ export const createOrder = async (req, res, next) => {
       specification: specification || '',
       complaint,
       customerPhone: customerPhone || req.user.phone,
+      alternatePhone: alternatePhone !== undefined ? alternatePhone : req.user.alternatePhone || '',
       customerAddress: customerAddress || req.user.address,
+      landmark: landmark !== undefined ? landmark : req.user.landmark || '',
+      preferredTimeSlot: preferredTimeSlot || req.user.preferredTimeSlot || 'anytime',
+      propertyType: propertyType || req.user.propertyType || 'home',
       customerLocation: {
         type: 'Point',
         coordinates: coords,

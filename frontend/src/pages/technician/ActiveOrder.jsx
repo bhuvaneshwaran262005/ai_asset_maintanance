@@ -254,19 +254,45 @@ const ActiveOrder = () => {
               {activeOrder.user?.name || 'Customer'}
             </p>
 
-            <a
-              href={`tel:${activeOrder.customerPhone}`}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-blue-200 text-sm font-semibold text-brand-700 hover:bg-blue-50"
-            >
-              <Phone className="w-4 h-4" />
-              {activeOrder.customerPhone}
-            </a>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={`tel:${activeOrder.customerPhone}`}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-blue-200 text-sm font-semibold text-brand-700 hover:bg-blue-50"
+              >
+                <Phone className="w-4 h-4" />
+                {activeOrder.customerPhone}
+              </a>
+              {activeOrder.alternatePhone && (
+                <a
+                  href={`tel:${activeOrder.alternatePhone}`}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-blue-200 text-xs font-semibold text-slate-700 hover:bg-blue-50"
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  Alt: {activeOrder.alternatePhone}
+                </a>
+              )}
+            </div>
 
             <p className="text-sm text-slate-700 flex items-start gap-2 pt-1">
               <MapPin className="w-4 h-4 text-brand-600 flex-shrink-0 mt-0.5" />
-              <span>{activeOrder.customerAddress}</span>
-
+              <span>
+                {activeOrder.customerAddress}
+                {activeOrder.landmark ? ` (Landmark: ${activeOrder.landmark})` : ''}
+              </span>
             </p>
+
+            <div className="flex flex-wrap gap-2 pt-1 text-xs">
+              {activeOrder.propertyType && (
+                <span className="px-2.5 py-0.5 rounded-full bg-white border border-blue-200 text-slate-700 font-medium capitalize">
+                  {activeOrder.propertyType}
+                </span>
+              )}
+              {activeOrder.preferredTimeSlot && (
+                <span className="px-2.5 py-0.5 rounded-full bg-white border border-blue-200 text-slate-700 font-medium capitalize">
+                  Slot: {activeOrder.preferredTimeSlot}
+                </span>
+              )}
+            </div>
 
           </div>
 

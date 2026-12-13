@@ -382,8 +382,26 @@ const AdminUsers = () => {
               <p><span className="font-semibold">Name:</span> {selectedUser.name}</p>
               <p><span className="font-semibold">Email:</span> {selectedUser.email}</p>
               <p><span className="font-semibold">Phone:</span> {selectedUser.phone}</p>
+              {selectedUser.alternatePhone && (
+                <p><span className="font-semibold">Alternate Phone:</span> {selectedUser.alternatePhone}</p>
+              )}
               <p><span className="font-semibold">Role:</span> {selectedUser.role}</p>
               <p><span className="font-semibold">Address:</span> {selectedUser.address}</p>
+              {selectedUser.landmark && (
+                <p><span className="font-semibold">Landmark:</span> {selectedUser.landmark}</p>
+              )}
+              {(selectedUser.city || selectedUser.pincode) && (
+                <p>
+                  <span className="font-semibold">City / PIN:</span>{' '}
+                  {[selectedUser.city, selectedUser.pincode].filter(Boolean).join(' - ')}
+                </p>
+              )}
+              {selectedUser.role === 'user' && (
+                <p className="capitalize">
+                  <span className="font-semibold">Preferences:</span>{' '}
+                  {selectedUser.propertyType || 'home'} • {selectedUser.preferredTimeSlot || 'anytime'}
+                </p>
+              )}
               <p>
                 <span className="font-semibold">Coordinates:</span>{' '}
 

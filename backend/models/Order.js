@@ -65,10 +65,30 @@ const orderSchema = new mongoose.Schema(
       required: [true, 'Customer phone is required'],
       trim: true,
     },
+    alternatePhone: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     customerAddress: {
       type: String,
       required: [true, 'Customer address is required'],
       trim: true,
+    },
+    landmark: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    preferredTimeSlot: {
+      type: String,
+      enum: ['anytime', 'morning', 'afternoon', 'evening'],
+      default: 'anytime',
+    },
+    propertyType: {
+      type: String,
+      enum: ['home', 'apartment', 'office', 'shop'],
+      default: 'home',
     },
     customerLocation: {
       type: {

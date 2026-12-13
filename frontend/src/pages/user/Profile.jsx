@@ -11,7 +11,13 @@ const UserProfile = () => {
   const [form, setForm] = useState({
     name: user?.name || '',
     phone: user?.phone || '',
+    alternatePhone: user?.alternatePhone || '',
     address: user?.address || '',
+    landmark: user?.landmark || '',
+    city: user?.city || '',
+    pincode: user?.pincode || '',
+    propertyType: user?.propertyType || 'home',
+    preferredTimeSlot: user?.preferredTimeSlot || 'anytime',
     lat: coords[1] || 28.6139,
     lng: coords[0] || 77.209,
   });
@@ -24,7 +30,13 @@ const UserProfile = () => {
       const { data } = await api.put('/users/profile', {
         name: form.name,
         phone: form.phone,
+        alternatePhone: form.alternatePhone,
         address: form.address,
+        landmark: form.landmark,
+        city: form.city,
+        pincode: form.pincode,
+        propertyType: form.propertyType,
+        preferredTimeSlot: form.preferredTimeSlot,
         location: {
           type: 'Point',
           coordinates: [Number(form.lng), Number(form.lat)],
@@ -44,7 +56,7 @@ const UserProfile = () => {
       <h1 className="text-xl font-bold text-slate-900">My Profile</h1>
 
       <p className="text-sm text-slate-500 mt-1">
-        Keep your contact and default location updated for faster service bookings.
+        Keep your contact, address landmark, and visit preferences updated for faster service bookings.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -78,7 +90,7 @@ const UserProfile = () => {
 
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
-              Phone Number
+              Primary Phone
             </label>
 
             <input
@@ -89,7 +101,36 @@ const UserProfile = () => {
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
+        </div>
 
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Alternate Phone
+            </label>
+
+            <input
+              type="text"
+              value={form.alternatePhone}
+              onChange={(e) => setForm({ ...form, alternatePhone: e.target.value })}
+              placeholder="Backup phone number"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-brand-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Nearby Landmark
+            </label>
+
+            <input
+              type="text"
+              value={form.landmark}
+              onChange={(e) => setForm({ ...form, landmark: e.target.value })}
+              placeholder="e.g. Opposite City Hospital"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-brand-500"
+            />
+          </div>
         </div>
 
         <div>
@@ -106,6 +147,72 @@ const UserProfile = () => {
           />
         </div>
 
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              City
+            </label>
+
+            <input
+              type="text"
+              value={form.city}
+              onChange={(e) => setForm({ ...form, city: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-brand-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              PIN / Postal Code
+            </label>
+
+            <input
+              type="text"
+              value={form.pincode}
+              onChange={(e) => setForm({ ...form, pincode: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-brand-500"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Property Type
+            </label>
+
+            <select
+              value={form.propertyType}
+              onChange={(e) => setForm({ ...form, propertyType: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white outline-none"
+            >
+              <option value="home">Independent Home</option>
+              <option value="apartment">Apartment / Flat</option>
+              <option value="office">Office</option>
+              <option value="shop">Shop / Commercial</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Preferred Visit Slot
+            </label>
+
+            <select
+              value={form.preferredTimeSlot}
+              onChange={(e) =>
+                setForm({ ...form, preferredTimeSlot: e.target.value })
+              }
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white outline-none"
+            >
+              <option value="anytime">Anytime (Flexible)</option>
+              <option value="morning">Morning (9 AM - 12 PM)</option>
+              <option value="afternoon">Afternoon (12 PM - 4 PM)</option>
+              <option value="evening">Evening (4 PM - 8 PM)</option>
+            </select>
+          </div>
+        </div>
+
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-1">
             Default Location
@@ -118,7 +225,6 @@ const UserProfile = () => {
             heightClass="h-56"
             onLocationChange={(lat, lng) => setForm((f) => ({ ...f, lat, lng }))}
           />
-
         </div>
 
         <button
@@ -128,11 +234,8 @@ const UserProfile = () => {
         >
           {saving ? 'Saving...' : 'Save Changes'}
         </button>
-
       </form>
-
     </div>
-
   );
 };
 

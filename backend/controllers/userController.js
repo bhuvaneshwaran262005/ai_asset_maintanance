@@ -4,12 +4,29 @@ import { sanitizeUser } from './authController.js';
 
 export const updateProfile = async (req, res, next) => {
   try {
-    const { name, phone, address, location } = req.body;
+    const {
+      name,
+      phone,
+      alternatePhone,
+      address,
+      landmark,
+      city,
+      pincode,
+      propertyType,
+      preferredTimeSlot,
+      location,
+    } = req.body;
     const updates = {};
 
     if (name !== undefined) updates.name = name;
     if (phone !== undefined) updates.phone = phone;
+    if (alternatePhone !== undefined) updates.alternatePhone = alternatePhone;
     if (address !== undefined) updates.address = address;
+    if (landmark !== undefined) updates.landmark = landmark;
+    if (city !== undefined) updates.city = city;
+    if (pincode !== undefined) updates.pincode = pincode;
+    if (propertyType !== undefined) updates.propertyType = propertyType;
+    if (preferredTimeSlot !== undefined) updates.preferredTimeSlot = preferredTimeSlot;
     if (
       location &&
       Array.isArray(location.coordinates) &&

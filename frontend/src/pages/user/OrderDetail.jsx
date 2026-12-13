@@ -258,10 +258,25 @@ const OrderDetail = () => {
             <p className="text-slate-600 flex items-start gap-1.5 pt-1">
               <MapPin className="w-4 h-4 text-slate-400 flex-shrink-0 mt-0.5" />
               <span>
-                {order.customerAddress} • {order.customerPhone}
+                {order.customerAddress}
+                {order.landmark ? ` (Landmark: ${order.landmark})` : ''} • {order.customerPhone}
+                {order.alternatePhone ? ` / ${order.alternatePhone}` : ''}
               </span>
-
             </p>
+            {(order.propertyType || order.preferredTimeSlot) && (
+              <div className="flex flex-wrap gap-2 pt-1 text-xs">
+                {order.propertyType && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium capitalize">
+                    {order.propertyType}
+                  </span>
+                )}
+                {order.preferredTimeSlot && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium capitalize">
+                    Visit Slot: {order.preferredTimeSlot}
+                  </span>
+                )}
+              </div>
+            )}
 
           </div>
 

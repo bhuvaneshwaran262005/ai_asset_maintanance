@@ -28,10 +28,43 @@ const userSchema = new mongoose.Schema(
       required: [true, 'Phone number is required'],
       trim: true,
     },
+    alternatePhone: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     address: {
       type: String,
       required: [true, 'Address is required'],
       trim: true,
+    },
+    landmark: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: [150, 'Landmark cannot exceed 150 characters'],
+    },
+    city: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: [80, 'City cannot exceed 80 characters'],
+    },
+    pincode: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: [20, 'PIN code cannot exceed 20 characters'],
+    },
+    propertyType: {
+      type: String,
+      enum: ['home', 'apartment', 'office', 'shop'],
+      default: 'home',
+    },
+    preferredTimeSlot: {
+      type: String,
+      enum: ['anytime', 'morning', 'afternoon', 'evening'],
+      default: 'anytime',
     },
     role: {
       type: String,
