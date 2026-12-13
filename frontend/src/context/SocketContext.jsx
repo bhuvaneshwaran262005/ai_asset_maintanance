@@ -74,27 +74,33 @@ const vibrateDevice = () => {
 const PRIVATE_LAN_HOST =
   /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})$/;
 
+const isLocalhostUrl = (url) =>
+  /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(url);
+
 const resolveSocketUrl = () => {
   if (import.meta.env.DEV && typeof window !== 'undefined') {
     return window.location.origin;
   }
 
-  const envUrl = import.meta.env.VITE_SOCKET_URL;
-  if (envUrl) {
+  const hasWindow = typeof window !== 'undefined';
+  const hostname = hasWindow ? window.location.hostname : '';
+  const protocol = hasWindow ? window.location.protocol : 'http:';
+  const isBrowserLocal = hostname === 'localhost' || hostname === '127.0.0.1';
+
+  const envUrl = (import.meta.env.VITE_SOCKET_URL || '').trim();
+  if (envUrl && (isBrowserLocal || !isLocalhostUrl(envUrl))) {
     if (
-      typeof window !== 'undefined' &&
-      window.location.protocol === 'https:' &&
+      hasWindow &&
+      protocol === 'https:' &&
       envUrl.startsWith('http://') &&
-      !envUrl.includes('localhost') &&
-      !envUrl.includes('127.0.0.1')
+      !isLocalhostUrl(envUrl)
     ) {
       return envUrl.replace(/^http:\/\//, 'https://');
     }
     return envUrl;
   }
 
-  if (typeof window !== 'undefined') {
-    const { protocol, hostname } = window.location;
+  if (hasWindow) {
     if (protocol === 'http:' && PRIVATE_LAN_HOST.test(hostname)) {
       return `http://${hostname}:5000`;
     }
