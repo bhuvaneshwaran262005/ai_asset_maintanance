@@ -437,6 +437,15 @@ export const SocketProvider = ({ children }) => {
       });
     });
 
+    newSocket.on('order_db_synced', (payload) => {
+      setLastOrderEvent({
+        type: 'order_db_synced',
+        payload,
+        at: Date.now(),
+      });
+      setSyncTick((t) => t + 1);
+    });
+
     // Focus/visibility recovery + 4s lightweight safety-net sync
     // guarantees zero missed updates for both users and technicians even on mobile sleep.
     const syncAll = () => {

@@ -4,7 +4,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 
-import connectDB from './config/db.js';
+import connectDB, { startOrderChangeStream } from './config/db.js';
 import { initSocket } from './config/socket.js';
 import { getCorsOptions } from './config/cors.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -83,7 +83,8 @@ const PORT = Number(process.env.PORT) || 5000;
 const startServer = async () => {
   try {
     await connectDB();
-    initSocket(server);
+    const io = initSocket(server);
+    startOrderChangeStream(io);
     server.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });
