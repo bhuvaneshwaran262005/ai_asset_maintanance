@@ -44,7 +44,7 @@ asset-management/
 │   │   ├── generateToken.js
 │   │   ├── orderMatcher.js
 │   │   └── seed.js
-│   ├── .env.example
+│   ├── .env
 │   ├── .gitignore
 │   ├── package.json
 │   └── server.js
@@ -74,7 +74,7 @@ asset-management/
 │   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
-│   ├── .env.example
+│   ├── .env
 │   ├── .gitignore
 │   ├── index.html
 │   ├── package.json
@@ -101,10 +101,9 @@ asset-management/
 ```bash
 cd backend
 npm install
-cp .env.example .env   # On Windows PowerShell: Copy-Item .env.example .env
 ```
 
-Edit `backend/.env` and set `MONGO_URI` and `JWT_SECRET` (defaults are ready for local MongoDB at `mongodb://127.0.0.1:27017/asset-management`).
+Review `backend/.env` and verify `MONGO_URI` and `JWT_SECRET`.
 
 Seed the default electronics service items (`Laptop`, `TV`, `Fridge`, `Fan`, `AC`, `Washing Machine`, `Microwave`):
 
@@ -125,7 +124,6 @@ Open a new terminal:
 ```bash
 cd frontend
 npm install
-cp .env.example .env   # On Windows PowerShell: Copy-Item .env.example .env
 npm run dev
 ```
 
