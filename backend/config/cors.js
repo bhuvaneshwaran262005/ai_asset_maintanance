@@ -9,9 +9,15 @@ export const getCorsOptions = () => {
     configured.split(',').map(normalizeOrigin).filter(Boolean)
   );
 
+  const renderHost = process.env.RENDER_EXTERNAL_HOSTNAME;
+  if (renderHost && renderHost.endsWith('.onrender.com')) {
+    allowedOrigins.add(
+      `https://${renderHost.replace('.onrender.com', '-frontend.onrender.com')}`
+    );
+  }
+
   return {
     origin: (origin, callback) => {
-
       if (!origin) return callback(null, true);
       const cleanOrigin = normalizeOrigin(origin);
       if (allowedOrigins.has(cleanOrigin)) return callback(null, true);

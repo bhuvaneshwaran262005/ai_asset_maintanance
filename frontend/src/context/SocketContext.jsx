@@ -71,24 +71,39 @@ const vibrateDevice = () => {
   }
 };
 
+const PRIVATE_LAN_HOST =
+  /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})$/;
+
 const resolveSocketUrl = () => {
   if (import.meta.env.DEV && typeof window !== 'undefined') {
     return window.location.origin;
   }
 
-  const envUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
-  if (typeof window !== 'undefined') {
-    const host = window.location.hostname;
+  const envUrl = import.meta.env.VITE_SOCKET_URL;
+  if (envUrl) {
     if (
-      host &&
-      host !== 'localhost' &&
-      host !== '127.0.0.1' &&
-      envUrl.includes('localhost')
+      typeof window !== 'undefined' &&
+      window.location.protocol === 'https:' &&
+      envUrl.startsWith('http://') &&
+      !envUrl.includes('localhost') &&
+      !envUrl.includes('127.0.0.1')
     ) {
-      return envUrl.replace('localhost', host);
+      return envUrl.replace(/^http:\/\//, 'https://');
+    }
+    return envUrl;
+  }
+
+  if (typeof window !== 'undefined') {
+    const { protocol, hostname } = window.location;
+    if (protocol === 'http:' && PRIVATE_LAN_HOST.test(hostname)) {
+      return `http://${hostname}:5000`;
+    }
+    if (hostname.includes('-frontend.')) {
+      return `${protocol}//${hostname.replace('-frontend.', '.')}`;
     }
   }
-  return envUrl;
+
+  return 'http://localhost:5000';
 };
 
 export const SocketProvider = ({ children }) => {
