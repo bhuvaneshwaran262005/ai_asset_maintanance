@@ -61,7 +61,6 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (payload) => {
     const { data } = await api.post('/auth/register', payload);
-    saveSession(data.data.token, data.data.user);
     return data.data.user;
   };
 

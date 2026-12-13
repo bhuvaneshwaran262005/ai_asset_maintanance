@@ -5,7 +5,6 @@ import { Wrench, User, Briefcase } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import MapView from '../../components/MapView';
-import { getRoleHomePath } from '../../utils/helpers';
 
 const Register = () => {
   const { register } = useAuth();
@@ -102,10 +101,13 @@ const Register = () => {
       const registeredUser = await register(payload);
       toast.success(
         registeredUser.role === 'admin'
-          ? 'First account created as Admin!'
-          : 'Account created successfully!'
+          ? 'First account created as Admin! Please sign in.'
+          : 'Account created successfully! Please sign in.'
       );
-      navigate(getRoleHomePath(registeredUser.role), { replace: true });
+      navigate('/login', {
+        replace: true,
+        state: { email: form.email.trim(), justRegistered: true },
+      });
     } catch (err) {
       toast.error(err.response?.data?.message || 'Registration failed');
     } finally {
