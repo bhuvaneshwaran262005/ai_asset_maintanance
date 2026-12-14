@@ -7,6 +7,7 @@ import {
   STATUS_STYLES,
   formatCurrency,
   formatDateTime,
+  getPaymentStatusLabel,
 } from '../../utils/helpers';
 
 const TechnicianHistory = () => {
@@ -98,8 +99,14 @@ const TechnicianHistory = () => {
 
                       )}
                       {ord.status === 'completed' && (
-                        <span className="font-bold text-emerald-700">
-                          {formatCurrency(ord.amount)}
+                        <span
+                          className={`font-bold ${
+                            ord.paymentStatus === 'paid'
+                              ? 'text-emerald-700'
+                              : 'text-amber-700'
+                          }`}
+                        >
+                          {formatCurrency(ord.amount)} • {getPaymentStatusLabel(ord.paymentStatus)}
                         </span>
 
                       )}
@@ -166,7 +173,7 @@ const TechnicianHistory = () => {
 
                         <td className="px-4 py-3 font-semibold text-slate-900">
                           {ord.status === 'completed'
-                            ? `${formatCurrency(ord.amount)} (${ord.paymentMethod?.toUpperCase()})`
+                            ? `${formatCurrency(ord.amount)} (${ord.paymentMethod?.toUpperCase()} • ${getPaymentStatusLabel(ord.paymentStatus)})`
                             : '—'}
                         </td>
 

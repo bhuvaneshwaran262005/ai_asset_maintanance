@@ -66,6 +66,9 @@ export const STATUS_STYLES = {
 
 
 
+export const getPaymentStatusLabel = (paymentStatus) =>
+  paymentStatus === 'paid' ? 'Paid' : 'Pending';
+
 export const formatCurrency = (val) => {
   const num = Number(val) || 0;
   return new Intl.NumberFormat('en-IN', {

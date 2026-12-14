@@ -95,7 +95,7 @@ const OrderCard = ({ order, linkTo, onCancel }) => {
                       ? 'RAZORPAY UPI'
                       : order.paymentMethod?.toUpperCase()
                   })`
-                : `Payment Due: ${formatCurrency(order.amount)} (Razorpay UPI)`}
+                : `Payment Pending: ${formatCurrency(order.amount)} (Razorpay UPI)`}
             </span>
 
           )}

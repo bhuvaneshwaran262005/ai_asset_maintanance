@@ -17,7 +17,11 @@ import {
   syncRazorpayPayment,
   getPendingUpi,
 } from '../../utils/razorpay';
-import { formatCurrency, formatDateTime } from '../../utils/helpers';
+import {
+  formatCurrency,
+  formatDateTime,
+  getPaymentStatusLabel,
+} from '../../utils/helpers';
 
 const Payments = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -148,9 +152,9 @@ const Payments = () => {
           accent="blue"
         />
         <StatCard
-          title="Pending Due"
+          title="Payment Pending"
           value={formatCurrency(pendingDue)}
-          subtitle={`${unpaidOrders.length} unpaid invoice(s)`}
+          subtitle={`${unpaidOrders.length} pending invoice(s)`}
           icon={Clock}
           accent="amber"
         />
@@ -194,7 +198,7 @@ const Payments = () => {
                           : 'bg-amber-100 text-amber-800'
                       }`}
                     >
-                      {ord.paymentStatus}
+                      {getPaymentStatusLabel(ord.paymentStatus)}
                     </span>
                   </div>
                 </div>
@@ -279,7 +283,7 @@ const Payments = () => {
                             : 'bg-amber-100 text-amber-800'
                         }`}
                       >
-                        {ord.paymentStatus}
+                        {getPaymentStatusLabel(ord.paymentStatus)}
                       </span>
                     </td>
                     <td className="px-4 py-3 font-bold text-slate-900">

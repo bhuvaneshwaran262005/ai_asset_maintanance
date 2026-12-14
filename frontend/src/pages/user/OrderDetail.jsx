@@ -25,6 +25,7 @@ import {
   formatCurrency,
   formatDateTime,
   applyOrderEventToOrder,
+  getPaymentStatusLabel,
 } from '../../utils/helpers';
 
 const OrderDetail = () => {
@@ -420,7 +421,7 @@ const OrderDetail = () => {
                   order.paymentStatus === 'paid' ? 'bg-emerald-600' : 'bg-amber-600'
                 }`}
               >
-                {order.paymentStatus}
+                {getPaymentStatusLabel(order.paymentStatus)}
               </span>
 
             </div>

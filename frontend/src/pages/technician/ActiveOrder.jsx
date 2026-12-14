@@ -16,7 +16,12 @@ import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import MapView from '../../components/MapView';
-import { STATUS_STYLES, formatCurrency, formatDateTime } from '../../utils/helpers';
+import {
+  STATUS_STYLES,
+  formatCurrency,
+  formatDateTime,
+  getPaymentStatusLabel,
+} from '../../utils/helpers';
 
 const ActiveOrder = () => {
   const { user, updateUserLocal } = useAuth();
@@ -188,6 +193,15 @@ const ActiveOrder = () => {
           >
             {formatCurrency(requestedUpiOrder.amount)}
           </p>
+          <span
+            className={`inline-block px-3 py-1 rounded-full text-xs font-bold uppercase ${
+              isPaid
+                ? 'bg-emerald-100 text-emerald-700'
+                : 'bg-amber-100 text-amber-800'
+            }`}
+          >
+            Payment {getPaymentStatusLabel(requestedUpiOrder.paymentStatus)}
+          </span>
           <p className="text-xs text-slate-500">
             {isPaid
               ? `Payment confirmed${

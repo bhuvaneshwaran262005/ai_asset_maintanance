@@ -3,7 +3,12 @@ import toast from 'react-hot-toast';
 import { Search, Eye, X } from 'lucide-react';
 import api from '../../api/axios';
 import { useSocket } from '../../context/SocketContext';
-import { STATUS_STYLES, formatCurrency, formatDateTime } from '../../utils/helpers';
+import {
+  STATUS_STYLES,
+  formatCurrency,
+  formatDateTime,
+  getPaymentStatusLabel,
+} from '../../utils/helpers';
 
 const AdminOrders = () => {
   const { lastOrderEvent } = useSocket();
@@ -428,8 +433,8 @@ const AdminOrders = () => {
                 <span className="font-semibold">Payment:</span>{' '}
 
                 {selectedOrder.amount > 0
-                  ? `${formatCurrency(selectedOrder.amount)} (${selectedOrder.paymentMethod?.toUpperCase()})`
-                  : 'Unpaid'}
+                  ? `${formatCurrency(selectedOrder.amount)} (${selectedOrder.paymentMethod?.toUpperCase()} • ${getPaymentStatusLabel(selectedOrder.paymentStatus)})`
+                  : 'Pending'}
               </p>
 
               {selectedOrder.serviceNotes && (
