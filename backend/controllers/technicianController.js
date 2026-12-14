@@ -372,21 +372,33 @@ export const getTechnicianEarnings = async (req, res, next) => {
     startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-    const completedOrders = await Order.find({
-      technician: req.user._id,
-      status: 'completed',
-      paymentStatus: 'paid',
-    })
-      .sort({ completedAt: -1 })
-      .populate('user', 'name')
-      .select('itemName model amount paymentMethod completedAt user rating');
+    const [paidOrders, pendingOrders] = await Promise.all([
+      Order.find({
+        technician: req.user._id,
+        status: 'completed',
+        paymentStatus: 'paid',
+      })
+        .sort({ completedAt: -1 })
+        .populate('user', 'name phone')
+        .select('itemName model amount paymentMethod paymentStatus completedAt user rating'),
+      Order.find({
+        technician: req.user._id,
+        status: 'completed',
+        paymentStatus: 'unpaid',
+      })
+        .sort({ completedAt: -1 })
+        .populate('user', 'name phone')
+        .select(
+          'itemName model amount paymentMethod paymentStatus customerPhone customerAddress completedAt user'
+        ),
+    ]);
 
     let today = 0;
     let week = 0;
     let month = 0;
     let total = 0;
 
-    for (const ord of completedOrders) {
+    for (const ord of paidOrders) {
       const amt = ord.amount || 0;
       const doneAt = ord.completedAt
         ? new Date(ord.completedAt)
@@ -397,6 +409,11 @@ export const getTechnicianEarnings = async (req, res, next) => {
       if (doneAt >= startOfMonth) month += amt;
     }
 
+    const pendingAmount = pendingOrders.reduce(
+      (sum, ord) => sum + (ord.amount || 0),
+      0
+    );
+
     res.json({
       success: true,
       message: 'Technician earnings fetched',
@@ -405,8 +422,11 @@ export const getTechnicianEarnings = async (req, res, next) => {
         week,
         month,
         total,
-        completedCount: completedOrders.length,
-        recentTransactions: completedOrders.slice(0, 20),
+        completedCount: paidOrders.length,
+        recentTransactions: paidOrders.slice(0, 20),
+        pendingAmount,
+        pendingCount: pendingOrders.length,
+        pendingTransactions: pendingOrders,
       },
     });
   } catch (err) {
