@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
   CreditCard,
@@ -12,10 +12,15 @@ import api from '../../api/axios';
 import { useSocket } from '../../context/SocketContext';
 import StatCard from '../../components/StatCard';
 import RazorpayUpiModal from '../../components/RazorpayUpiModal';
-import { initiateRazorpayUpi } from '../../utils/razorpay';
+import {
+  initiateRazorpayUpi,
+  syncRazorpayPayment,
+  getPendingUpi,
+} from '../../utils/razorpay';
 import { formatCurrency, formatDateTime } from '../../utils/helpers';
 
 const Payments = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const { lastOrderEvent, syncTick } = useSocket();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -41,6 +46,51 @@ const Payments = () => {
   useEffect(() => {
     loadPayments();
   }, [loadPayments]);
+
+  const checkPendingUpiReturn = useCallback(async () => {
+    const paymentQuery = searchParams.get('payment');
+    if (paymentQuery === 'failed') {
+      toast.error('Razorpay UPI payment was not completed.');
+      setSearchParams({}, { replace: true });
+      return;
+    }
+
+    const pending = getPendingUpi();
+    if (!pending?.orderId && paymentQuery !== 'success') return;
+
+    if (pending?.orderId) {
+      const result = await syncRazorpayPayment(pending.orderId);
+      if (result.paid) {
+        toast.success('Razorpay UPI payment successful! Payments updated.');
+        loadPayments();
+      }
+    } else if (paymentQuery === 'success') {
+      toast.success('Razorpay UPI payment confirmed!');
+      loadPayments();
+    }
+
+    if (paymentQuery) {
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams, loadPayments]);
+
+  useEffect(() => {
+    checkPendingUpiReturn();
+  }, [checkPendingUpiReturn]);
+
+  useEffect(() => {
+    const onResume = () => {
+      if (document.visibilityState === 'visible') {
+        checkPendingUpiReturn();
+      }
+    };
+    window.addEventListener('focus', checkPendingUpiReturn);
+    document.addEventListener('visibilitychange', onResume);
+    return () => {
+      window.removeEventListener('focus', checkPendingUpiReturn);
+      document.removeEventListener('visibilitychange', onResume);
+    };
+  }, [checkPendingUpiReturn]);
 
   useEffect(() => {
     if (lastOrderEvent || syncTick > 0) loadPayments();

@@ -25,6 +25,7 @@ app.set('trust proxy', 1);
 app.use(helmet());
 app.use(cors(getCorsOptions()));
 app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true }));
 
 const sanitizeObject = (obj) => {
   if (!obj || typeof obj !== 'object') return obj;

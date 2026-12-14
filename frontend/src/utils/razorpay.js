@@ -1,6 +1,53 @@
-import api from '../api/axios';
+import api, { resolveApiBaseUrl } from '../api/axios';
 
 const RAZORPAY_SCRIPT_URL = 'https://checkout.razorpay.com/v1/checkout.js';
+const PENDING_UPI_KEY = 'am_pending_upi';
+
+export const savePendingUpi = (orderId) => {
+  try {
+    sessionStorage.setItem(
+      PENDING_UPI_KEY,
+      JSON.stringify({ orderId, at: Date.now() })
+    );
+  } catch {
+  }
+};
+
+export const getPendingUpi = () => {
+  try {
+    const raw = sessionStorage.getItem(PENDING_UPI_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (Date.now() - (parsed.at || 0) > 30 * 60 * 1000) {
+      sessionStorage.removeItem(PENDING_UPI_KEY);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+};
+
+export const clearPendingUpi = () => {
+  try {
+    sessionStorage.removeItem(PENDING_UPI_KEY);
+  } catch {
+  }
+};
+
+export const syncRazorpayPayment = async (orderId) => {
+  if (!orderId) return { paid: false, order: null };
+  try {
+    const { data } = await api.post(`/payments/razorpay/sync/${orderId}`);
+    if (data.success && data.data?.paid) {
+      clearPendingUpi();
+      return data.data;
+    }
+    return data.data || { paid: false, order: null };
+  } catch {
+    return { paid: false, order: null };
+  }
+};
 
 export const loadRazorpayScript = () => {
   return new Promise((resolve) => {
@@ -23,6 +70,17 @@ export const loadRazorpayScript = () => {
   });
 };
 
+const buildCallbackUrl = (orderId) => {
+  if (typeof window === 'undefined') return undefined;
+  const apiBase = resolveApiBaseUrl();
+  const fullApiBase = apiBase.startsWith('http')
+    ? apiBase
+    : `${window.location.origin}${apiBase}`;
+  const returnTo = encodeURIComponent(window.location.pathname);
+  const clientOrigin = encodeURIComponent(window.location.origin);
+  return `${fullApiBase}/payments/razorpay/callback?orderId=${orderId}&returnTo=${returnTo}&clientOrigin=${clientOrigin}`;
+};
+
 export const initiateRazorpayUpi = async ({
   orderId,
   amount,
@@ -36,6 +94,7 @@ export const initiateRazorpayUpi = async ({
     const { data } = await api.post('/payments/razorpay/create-order', {
       orderId,
       amount,
+      serviceNotes,
     });
 
     const orderPayload = data.data;
@@ -55,6 +114,8 @@ export const initiateRazorpayUpi = async ({
       throw new Error('Failed to load Razorpay Checkout SDK');
     }
 
+    savePendingUpi(orderId);
+
     const options = {
       key: orderPayload.keyId,
       amount: orderPayload.amount,
@@ -62,6 +123,7 @@ export const initiateRazorpayUpi = async ({
       name: 'Asset Management',
       description: itemLabel,
       order_id: orderPayload.razorpayOrderId,
+      callback_url: buildCallbackUrl(orderId),
       prefill: {
         name: orderPayload.customer?.name || '',
         email: orderPayload.customer?.email || '',
@@ -77,7 +139,7 @@ export const initiateRazorpayUpi = async ({
           },
           sequence: ['block.upi'],
           preferences: {
-            show_default_blocks: false,
+            show_default_blocks: true,
           },
         },
       },
@@ -94,6 +156,7 @@ export const initiateRazorpayUpi = async ({
             amount,
             serviceNotes,
           });
+          clearPendingUpi();
           onSuccess?.(verifyRes.data.data);
         } catch (err) {
           onError?.(
@@ -102,18 +165,26 @@ export const initiateRazorpayUpi = async ({
         }
       },
       modal: {
-        ondismiss: () => {
-          onError?.('Payment cancelled');
+        ondismiss: async () => {
+          const synced = await syncRazorpayPayment(orderId);
+          if (synced.paid && synced.order) {
+            onSuccess?.(synced.order);
+          } else {
+            clearPendingUpi();
+            onError?.('Payment cancelled');
+          }
         },
       },
     };
 
     const rzp = new window.Razorpay(options);
     rzp.on('payment.failed', (resp) => {
+      clearPendingUpi();
       onError?.(resp.error?.description || 'Razorpay UPI payment failed');
     });
     rzp.open();
   } catch (err) {
+    clearPendingUpi();
     onError?.(
       err.response?.data?.message || err.message || 'Unable to start Razorpay UPI'
     );

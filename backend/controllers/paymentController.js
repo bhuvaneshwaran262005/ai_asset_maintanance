@@ -11,18 +11,126 @@ const hasLiveRazorpayKeys = () =>
       process.env.RAZORPAY_KEY_SECRET.trim() !== ''
   );
 
+const getRazorpayAuthHeader = () => {
+  const keyId = process.env.RAZORPAY_KEY_ID.trim();
+  const keySecret = process.env.RAZORPAY_KEY_SECRET.trim();
+  return `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString('base64')}`;
+};
+
 const canPayOrCollect = (order, userId) => {
   const uid = userId.toString();
-  const isUser = order.user?._id?.toString() === uid || order.user?.toString() === uid;
+  const isUser =
+    order.user?._id?.toString() === uid || order.user?.toString() === uid;
   const isTech =
     order.technician?._id?.toString() === uid ||
     order.technician?.toString() === uid;
   return { isUser, isTech, allowed: isUser || isTech };
 };
 
+const populateOrderForClient = async (orderId) =>
+  Order.findById(orderId)
+    .populate('user', 'name email phone address')
+    .populate(
+      'technician',
+      'name phone experience bio averageRating totalRatings location'
+    )
+    .populate('serviceItem', 'name image');
+
+const finalizeRazorpayPayment = async ({
+  order,
+  razorpayOrderId,
+  razorpayPaymentId,
+  razorpaySignature,
+  amount,
+  serviceNotes,
+  upiId,
+  actorId,
+}) => {
+  if (order.paymentStatus === 'paid' && order.razorpayPaymentId === razorpayPaymentId) {
+    return populateOrderForClient(order._id);
+  }
+
+  const finalAmount = Number(amount || order.amount);
+  const wasInProgress = order.status === 'in_progress';
+  const now = new Date();
+
+  if (finalAmount > 0) {
+    order.amount = finalAmount;
+  }
+  order.paymentMethod = 'upi';
+  order.paymentStatus = 'paid';
+  order.razorpayOrderId = razorpayOrderId || order.razorpayOrderId;
+  order.razorpayPaymentId = razorpayPaymentId;
+  order.razorpaySignature = razorpaySignature || 'verified';
+
+  if (serviceNotes !== undefined && serviceNotes !== '') {
+    order.serviceNotes = serviceNotes;
+  } else if (upiId && !order.serviceNotes) {
+    order.serviceNotes = `Paid via Razorpay UPI (${upiId})`;
+  }
+
+  if (wasInProgress) {
+    order.status = 'completed';
+    order.completedAt = now;
+    order.statusHistory.push({ status: 'completed', at: now });
+  }
+
+  await order.save();
+
+  const io = getIO();
+  const userIdStr = order.user?._id?.toString() || order.user?.toString();
+  const techIdStr = order.technician?._id?.toString() || order.technician?.toString();
+
+  await Notification.create({
+    recipient: order.user?._id || order.user,
+    order: order._id,
+    type: 'order_status',
+    message: `UPI Payment of ₹${order.amount} confirmed via Razorpay (${razorpayPaymentId}).`,
+    isActive: true,
+  });
+
+  if (techIdStr && (!actorId || actorId.toString() !== techIdStr)) {
+    await Notification.create({
+      recipient: order.technician?._id || order.technician,
+      order: order._id,
+      type: 'order_status',
+      message: `Customer completed Razorpay UPI payment of ₹${order.amount} for ${order.itemName}.`,
+      isActive: true,
+    });
+  }
+
+  if (io) {
+    const eventPayload = {
+      orderId: order._id.toString(),
+      status: order.status,
+      amount: order.amount,
+      paymentMethod: 'upi',
+      paymentStatus: 'paid',
+      razorpayPaymentId: order.razorpayPaymentId,
+      serviceNotes: order.serviceNotes,
+      completedAt: order.completedAt,
+    };
+
+    if (userIdStr) {
+      io.to(userIdStr).emit('order_status_updated', eventPayload);
+      io.to(userIdStr).emit('payment_completed', eventPayload);
+    }
+    if (techIdStr) {
+      io.to(techIdStr).emit('payment_completed', eventPayload);
+    }
+    io.to('admins').emit('admin_order_updated', {
+      orderId: order._id.toString(),
+      status: order.status,
+      paymentStatus: 'paid',
+    });
+  }
+
+  return populateOrderForClient(order._id);
+};
+
 export const createRazorpayOrder = async (req, res, next) => {
   try {
-    const { orderId, amount } = req.body;
+    const { orderId, amount, serviceNotes } = req.body;
     const order = await Order.findById(orderId).populate('user', 'name email phone');
 
     if (!order) {
@@ -67,17 +175,21 @@ export const createRazorpayOrder = async (req, res, next) => {
       });
     }
 
+    if (!order.amount || order.amount <= 0) {
+      order.amount = payableAmount;
+    }
+    if (serviceNotes !== undefined && serviceNotes !== '') {
+      order.serviceNotes = serviceNotes;
+    }
+
     const amountInPaise = Math.round(payableAmount * 100);
 
     if (hasLiveRazorpayKeys()) {
       const keyId = process.env.RAZORPAY_KEY_ID.trim();
-      const keySecret = process.env.RAZORPAY_KEY_SECRET.trim();
-      const auth = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
-
       const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
         method: 'POST',
         headers: {
-          Authorization: `Basic ${auth}`,
+          Authorization: getRazorpayAuthHeader(),
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -158,10 +270,7 @@ export const verifyRazorpayPayment = async (req, res, next) => {
       upiId,
     } = req.body;
 
-    const order = await Order.findById(orderId)
-      .populate('user', 'name phone')
-      .populate('serviceItem', 'name icon');
-
+    const order = await Order.findById(orderId);
     if (!order) {
       return res.status(404).json({
         success: false,
@@ -223,82 +332,196 @@ export const verifyRazorpayPayment = async (req, res, next) => {
       });
     }
 
-    const wasInProgress = order.status === 'in_progress';
-    const now = new Date();
-
-    order.amount = finalAmount;
-    order.paymentMethod = 'upi';
-    order.paymentStatus = 'paid';
-    order.razorpayOrderId = razorpay_order_id;
-    order.razorpayPaymentId = razorpay_payment_id;
-    order.razorpaySignature = razorpay_signature || 'demo_verified';
-    if (serviceNotes !== undefined && serviceNotes !== '') {
-      order.serviceNotes = serviceNotes;
-    } else if (upiId && !order.serviceNotes) {
-      order.serviceNotes = `Paid via Razorpay UPI (${upiId})`;
-    }
-
-    if (wasInProgress) {
-      order.status = 'completed';
-      order.completedAt = now;
-      order.statusHistory.push({ status: 'completed', at: now });
-    }
-
-    await order.save();
-
-    const io = getIO();
-    const userRoom = order.user?._id?.toString() || order.user?.toString();
-    const techRoom = order.technician?.toString();
-
-    await Notification.create({
-      recipient: order.user._id || order.user,
-      order: order._id,
-      type: 'order_status',
-      message: `UPI Payment of ₹${order.amount} confirmed via Razorpay (${razorpay_payment_id}).`,
-      isActive: true,
+    const populated = await finalizeRazorpayPayment({
+      order,
+      razorpayOrderId: razorpay_order_id,
+      razorpayPaymentId: razorpay_payment_id,
+      razorpaySignature: razorpay_signature || 'demo_verified',
+      amount: finalAmount,
+      serviceNotes,
+      upiId,
+      actorId: req.user._id,
     });
-
-    if (techRoom && req.user._id.toString() !== techRoom) {
-      await Notification.create({
-        recipient: order.technician,
-        order: order._id,
-        type: 'order_status',
-        message: `Customer completed Razorpay UPI payment of ₹${order.amount} for ${order.itemName}.`,
-        isActive: true,
-      });
-    }
-
-    if (io) {
-      const eventPayload = {
-        orderId: order._id.toString(),
-        status: order.status,
-        amount: order.amount,
-        paymentMethod: 'upi',
-        paymentStatus: 'paid',
-        razorpayPaymentId: order.razorpayPaymentId,
-        serviceNotes: order.serviceNotes,
-        completedAt: order.completedAt,
-      };
-
-      if (userRoom) {
-        io.to(userRoom).emit('order_status_updated', eventPayload);
-        io.to(userRoom).emit('payment_completed', eventPayload);
-      }
-      if (techRoom) {
-        io.to(techRoom).emit('payment_completed', eventPayload);
-      }
-      io.to('admins').emit('admin_order_updated', {
-        orderId: order._id.toString(),
-        status: order.status,
-        paymentStatus: 'paid',
-      });
-    }
 
     res.json({
       success: true,
       message: 'Razorpay UPI payment verified and recorded!',
-      data: order,
+      data: populated,
     });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const syncRazorpayPayment = async (req, res, next) => {
+  try {
+    const order = await Order.findById(req.params.orderId);
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: 'Service order not found',
+        data: null,
+      });
+    }
+
+    const { allowed } = canPayOrCollect(order, req.user._id);
+    if (!allowed) {
+      return res.status(403).json({
+        success: false,
+        message: 'Not authorized to check payment status for this order',
+        data: null,
+      });
+    }
+
+    if (order.paymentStatus === 'paid') {
+      const populated = await populateOrderForClient(order._id);
+      return res.json({
+        success: true,
+        message: 'Payment already confirmed',
+        data: { paid: true, order: populated },
+      });
+    }
+
+    if (
+      !hasLiveRazorpayKeys() ||
+      !order.razorpayOrderId ||
+      order.razorpayOrderId.startsWith('order_demo_')
+    ) {
+      const populated = await populateOrderForClient(order._id);
+      return res.json({
+        success: true,
+        message: 'Payment not completed yet',
+        data: { paid: false, order: populated },
+      });
+    }
+
+    const rzpRes = await fetch(
+      `https://api.razorpay.com/v1/orders/${order.razorpayOrderId}/payments`,
+      {
+        headers: { Authorization: getRazorpayAuthHeader() },
+      }
+    );
+    const rzpData = await rzpRes.json();
+
+    if (!rzpRes.ok) {
+      return res.status(502).json({
+        success: false,
+        message: rzpData?.error?.description || 'Failed to check Razorpay status',
+        data: null,
+      });
+    }
+
+    const payments = rzpData?.items || [];
+    let paidItem = payments.find((p) => p.status === 'captured');
+
+    if (!paidItem) {
+      const authorizedItem = payments.find((p) => p.status === 'authorized');
+      if (authorizedItem) {
+        const capRes = await fetch(
+          `https://api.razorpay.com/v1/payments/${authorizedItem.id}/capture`,
+          {
+            method: 'POST',
+            headers: {
+              Authorization: getRazorpayAuthHeader(),
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              amount: authorizedItem.amount,
+              currency: authorizedItem.currency || 'INR',
+            }),
+          }
+        );
+        if (capRes.ok) {
+          paidItem = await capRes.json();
+        }
+      }
+    }
+
+    if (!paidItem) {
+      const populated = await populateOrderForClient(order._id);
+      return res.json({
+        success: true,
+        message: 'Payment pending',
+        data: { paid: false, order: populated },
+      });
+    }
+
+    const populated = await finalizeRazorpayPayment({
+      order,
+      razorpayOrderId: order.razorpayOrderId,
+      razorpayPaymentId: paidItem.id,
+      razorpaySignature: 'synced_via_razorpay_api',
+      amount: paidItem.amount ? paidItem.amount / 100 : order.amount,
+      upiId: paidItem.vpa || '',
+      actorId: req.user._id,
+    });
+
+    return res.json({
+      success: true,
+      message: 'Razorpay UPI payment synced and confirmed!',
+      data: { paid: true, order: populated },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const razorpayCallback = async (req, res, next) => {
+  try {
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
+      req.body || {};
+    const { orderId, returnTo, clientOrigin } = req.query;
+
+    const configuredOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+      .split(',')
+      .map((s) => s.trim().replace(/\/+$/, ''))
+      .filter(Boolean);
+
+    const safeOrigin =
+      clientOrigin && configuredOrigins.includes(clientOrigin.replace(/\/+$/, ''))
+        ? clientOrigin.replace(/\/+$/, '')
+        : configuredOrigins[0];
+
+    const safePath =
+      typeof returnTo === 'string' && returnTo.startsWith('/')
+        ? returnTo
+        : `/orders/${orderId}`;
+
+    if (
+      !hasLiveRazorpayKeys() ||
+      !razorpay_order_id ||
+      !razorpay_payment_id ||
+      !razorpay_signature
+    ) {
+      return res.redirect(`${safeOrigin}${safePath}?payment=failed`);
+    }
+
+    const expectedSignature = crypto
+      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET.trim())
+      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+      .digest('hex');
+
+    if (expectedSignature !== razorpay_signature) {
+      return res.redirect(`${safeOrigin}${safePath}?payment=failed`);
+    }
+
+    const order = await Order.findOne({
+      $or: [{ _id: orderId }, { razorpayOrderId: razorpay_order_id }],
+    });
+
+    if (!order) {
+      return res.redirect(`${safeOrigin}${safePath}?payment=failed`);
+    }
+
+    await finalizeRazorpayPayment({
+      order,
+      razorpayOrderId: razorpay_order_id,
+      razorpayPaymentId: razorpay_payment_id,
+      razorpaySignature: razorpay_signature,
+      amount: order.amount,
+    });
+
+    return res.redirect(`${safeOrigin}${safePath}?payment=success`);
   } catch (err) {
     next(err);
   }

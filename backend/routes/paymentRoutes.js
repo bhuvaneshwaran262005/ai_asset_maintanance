@@ -3,11 +3,15 @@ import { body } from 'express-validator';
 import {
   createRazorpayOrder,
   verifyRazorpayPayment,
+  syncRazorpayPayment,
+  razorpayCallback,
 } from '../controllers/paymentController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validate.js';
 
 const router = express.Router();
+
+router.post('/razorpay/callback', razorpayCallback);
 
 router.use(protect);
 
@@ -32,5 +36,7 @@ router.post(
   validate,
   verifyRazorpayPayment
 );
+
+router.post('/razorpay/sync/:orderId', syncRazorpayPayment);
 
 export default router;

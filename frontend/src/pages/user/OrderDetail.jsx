@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useSearchParams, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
   ArrowLeft,
@@ -15,7 +15,11 @@ import api from '../../api/axios';
 import { useSocket } from '../../context/SocketContext';
 import MapView from '../../components/MapView';
 import RazorpayUpiModal from '../../components/RazorpayUpiModal';
-import { initiateRazorpayUpi } from '../../utils/razorpay';
+import {
+  initiateRazorpayUpi,
+  syncRazorpayPayment,
+  getPendingUpi,
+} from '../../utils/razorpay';
 import {
   STATUS_STYLES,
   formatCurrency,
@@ -25,6 +29,7 @@ import {
 
 const OrderDetail = () => {
   const { id } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { socket, lastOrderEvent, syncTick } = useSocket();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -56,6 +61,53 @@ const OrderDetail = () => {
   useEffect(() => {
     fetchOrder();
   }, [fetchOrder]);
+
+  const checkPendingUpiReturn = useCallback(async () => {
+    const paymentQuery = searchParams.get('payment');
+    const pending = getPendingUpi();
+    const shouldSync =
+      paymentQuery === 'success' ||
+      pending?.orderId === id ||
+      (order?.paymentStatus === 'unpaid' && Boolean(order?.razorpayOrderId));
+
+    if (paymentQuery === 'failed') {
+      toast.error('Razorpay UPI payment was not completed.');
+      setSearchParams({}, { replace: true });
+      return;
+    }
+
+    if (!shouldSync) return;
+
+    const result = await syncRazorpayPayment(id);
+    if (result.paid && result.order) {
+      setOrder(result.order);
+      toast.success('Razorpay UPI payment successful! Order updated.');
+      if (paymentQuery) {
+        setSearchParams({}, { replace: true });
+      }
+    } else if (paymentQuery === 'success') {
+      await fetchOrder();
+      setSearchParams({}, { replace: true });
+    }
+  }, [id, order?.paymentStatus, order?.razorpayOrderId, searchParams, setSearchParams, fetchOrder]);
+
+  useEffect(() => {
+    checkPendingUpiReturn();
+  }, [checkPendingUpiReturn]);
+
+  useEffect(() => {
+    const onResume = () => {
+      if (document.visibilityState === 'visible') {
+        checkPendingUpiReturn();
+      }
+    };
+    window.addEventListener('focus', checkPendingUpiReturn);
+    document.addEventListener('visibilitychange', onResume);
+    return () => {
+      window.removeEventListener('focus', checkPendingUpiReturn);
+      document.removeEventListener('visibilitychange', onResume);
+    };
+  }, [checkPendingUpiReturn]);
 
   useEffect(() => {
     if (lastOrderEvent?.payload?.orderId === id) {
