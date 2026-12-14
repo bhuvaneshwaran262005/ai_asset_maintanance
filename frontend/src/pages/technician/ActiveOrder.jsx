@@ -9,24 +9,18 @@ import {
   Navigation,
   Radio,
   Wrench,
-  CreditCard,
   Send,
+  Clock,
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import MapView from '../../components/MapView';
-import RazorpayUpiModal from '../../components/RazorpayUpiModal';
-import {
-  initiateRazorpayUpi,
-  syncRazorpayPayment,
-  getPendingUpi,
-} from '../../utils/razorpay';
 import { STATUS_STYLES, formatCurrency, formatDateTime } from '../../utils/helpers';
 
 const ActiveOrder = () => {
   const { user, updateUserLocal } = useAuth();
-  const { socket } = useSocket();
+  const { socket, lastOrderEvent } = useSocket();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [sharingLocation, setSharingLocation] = useState(false);
@@ -38,8 +32,7 @@ const ActiveOrder = () => {
     serviceNotes: '',
   });
   const [submitting, setSubmitting] = useState(false);
-  const [razorpaySession, setRazorpaySession] = useState(null);
-  const [completedUpiOrder, setCompletedUpiOrder] = useState(null);
+  const [requestedUpiOrder, setRequestedUpiOrder] = useState(null);
 
   const loadActiveOrders = useCallback(async () => {
     try {
@@ -59,28 +52,22 @@ const ActiveOrder = () => {
   }, [loadActiveOrders]);
 
   useEffect(() => {
-    const checkReturn = async () => {
-      const pending = getPendingUpi();
-      if (!pending?.orderId) return;
-      const result = await syncRazorpayPayment(pending.orderId);
-      if (result.paid && result.order) {
-        toast.success('Razorpay UPI payment verified & service completed!');
-        setSharingLocation(false);
-        setCompleteForm({ amount: '', paymentMethod: 'cash', serviceNotes: '' });
-        setCompletedUpiOrder(result.order);
-        loadActiveOrders();
-      }
-    };
-    const onResume = () => {
-      if (document.visibilityState === 'visible') checkReturn();
-    };
-    window.addEventListener('focus', checkReturn);
-    document.addEventListener('visibilitychange', onResume);
-    return () => {
-      window.removeEventListener('focus', checkReturn);
-      document.removeEventListener('visibilitychange', onResume);
-    };
-  }, [loadActiveOrders]);
+    if (
+      lastOrderEvent?.type === 'payment_completed' &&
+      requestedUpiOrder &&
+      lastOrderEvent.payload?.orderId === requestedUpiOrder._id
+    ) {
+      setRequestedUpiOrder((prev) =>
+        prev
+          ? {
+              ...prev,
+              paymentStatus: 'paid',
+              razorpayPaymentId: lastOrderEvent.payload?.razorpayPaymentId,
+            }
+          : prev
+      );
+    }
+  }, [lastOrderEvent, requestedUpiOrder]);
 
   const activeOrder = orders[0] || null;
 
@@ -136,51 +123,28 @@ const ActiveOrder = () => {
     }
   };
 
-  const handleComplete = async (e, collectLater = false) => {
-    if (e?.preventDefault) e.preventDefault();
+  const handleComplete = async (e) => {
+    e.preventDefault();
     if (!completeForm.amount || Number(completeForm.amount) <= 0) {
       toast.error('Please enter a valid final amount');
       return;
     }
 
-    if (completeForm.paymentMethod === 'upi' && !collectLater) {
-      setSubmitting(true);
-      await initiateRazorpayUpi({
-        orderId: activeOrder._id,
-        amount: Number(completeForm.amount),
-        serviceNotes: completeForm.serviceNotes,
-        itemLabel: `${activeOrder.itemName} (${activeOrder.model})`,
-        onDemoOpen: (session) => {
-          setSubmitting(false);
-          setRazorpaySession(session);
-        },
-        onSuccess: (updatedOrder) => {
-          setSubmitting(false);
-          toast.success('Razorpay UPI payment verified & service completed!');
-          setSharingLocation(false);
-          setCompleteForm({ amount: '', paymentMethod: 'cash', serviceNotes: '' });
-          setCompletedUpiOrder(updatedOrder || null);
-          loadActiveOrders();
-        },
-        onError: (msg) => {
-          setSubmitting(false);
-          if (msg && msg !== 'Payment cancelled') toast.error(msg);
-        },
-      });
-      return;
-    }
-
+    const isUpiRequest = completeForm.paymentMethod === 'upi';
     setSubmitting(true);
     try {
       const { data } = await api.put(`/orders/${activeOrder._id}/complete`, {
         amount: Number(completeForm.amount),
         paymentMethod: completeForm.paymentMethod,
         serviceNotes: completeForm.serviceNotes,
-        collectLater,
+        collectLater: isUpiRequest,
       });
       toast.success(data.message || 'Service completed!');
       setSharingLocation(false);
       setCompleteForm({ amount: '', paymentMethod: 'cash', serviceNotes: '' });
+      if (isUpiRequest && data.data) {
+        setRequestedUpiOrder(data.data);
+      }
       loadActiveOrders();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to complete service');
@@ -196,24 +160,43 @@ const ActiveOrder = () => {
   }
 
   if (!activeOrder) {
-    if (completedUpiOrder) {
+    if (requestedUpiOrder) {
+      const isPaid = requestedUpiOrder.paymentStatus === 'paid';
       return (
-        <div className="max-w-xl mx-auto bg-white rounded-2xl border-2 border-emerald-500 p-8 text-center shadow-sm space-y-4">
-          <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
+        <div
+          className={`max-w-xl mx-auto bg-white rounded-2xl border-2 p-8 text-center shadow-sm space-y-4 ${
+            isPaid ? 'border-emerald-500' : 'border-amber-400'
+          }`}
+        >
+          {isPaid ? (
+            <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
+          ) : (
+            <Clock className="w-12 h-12 text-amber-500 mx-auto animate-pulse" />
+          )}
           <h2 className="text-xl font-bold text-slate-900">
-            Service Completed &amp; Paid via Razorpay UPI
+            {isPaid
+              ? 'Customer Paid via Razorpay UPI!'
+              : 'Razorpay UPI Payment Requested'}
           </h2>
           <p className="text-sm text-slate-600">
-            {completedUpiOrder.itemName} — {completedUpiOrder.model}
+            {requestedUpiOrder.itemName} — {requestedUpiOrder.model}
           </p>
-          <p className="text-2xl font-extrabold text-emerald-700">
-            {formatCurrency(completedUpiOrder.amount)}
+          <p
+            className={`text-2xl font-extrabold ${
+              isPaid ? 'text-emerald-700' : 'text-amber-700'
+            }`}
+          >
+            {formatCurrency(requestedUpiOrder.amount)}
           </p>
-          {completedUpiOrder.razorpayPaymentId && (
-            <p className="text-xs font-mono text-slate-500">
-              Razorpay Ref: {completedUpiOrder.razorpayPaymentId}
-            </p>
-          )}
+          <p className="text-xs text-slate-500">
+            {isPaid
+              ? `Payment confirmed${
+                  requestedUpiOrder.razorpayPaymentId
+                    ? ` (Ref: ${requestedUpiOrder.razorpayPaymentId})`
+                    : ''
+                }.`
+              : 'Waiting for the customer to complete Razorpay UPI payment on their screen...'}
+          </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
               to="/technician/earnings"
@@ -236,20 +219,16 @@ const ActiveOrder = () => {
       <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
         <Wrench className="w-10 h-10 text-slate-300 mx-auto" />
         <h2 className="mt-3 text-lg font-bold text-slate-900">No Active Job</h2>
-
         <p className="text-sm text-slate-500 mt-1">
           Check incoming requests to accept your next electronics repair job.
         </p>
-
         <Link
           to="/technician/requests"
           className="inline-block mt-4 px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold"
         >
           Browse Incoming Requests
         </Link>
-
       </div>
-
     );
   }
 
@@ -271,11 +250,9 @@ const ActiveOrder = () => {
           <h1 className="text-2xl font-bold text-slate-900">
             Active Service Job
           </h1>
-
           <p className="text-sm text-slate-500">
             Accepted {formatDateTime(activeOrder.acceptedAt)}
           </p>
-
         </div>
 
         <span
@@ -283,7 +260,6 @@ const ActiveOrder = () => {
         >
           {statusInfo.label}
         </span>
-
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
@@ -292,34 +268,27 @@ const ActiveOrder = () => {
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               Device &amp; Complaint
             </p>
-
             <h2 className="text-xl font-bold text-slate-900">
               {activeOrder.itemName} — {activeOrder.model}
             </h2>
-
             {activeOrder.specification && (
               <p className="text-sm text-slate-600">
                 <span className="font-medium">Specs:</span>{' '}
-
                 {activeOrder.specification}
               </p>
-
             )}
             <p className="text-sm text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100">
               {activeOrder.complaint}
             </p>
-
           </div>
 
           <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2.5">
             <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
               Customer Contact Details
             </p>
-
             <p className="text-lg font-bold text-slate-900">
               {activeOrder.user?.name || 'Customer'}
             </p>
-
             <div className="flex flex-wrap gap-2">
               <a
                 href={`tel:${activeOrder.customerPhone}`}
@@ -359,9 +328,7 @@ const ActiveOrder = () => {
                 </span>
               )}
             </div>
-
           </div>
-
         </div>
 
         {custCoords && (
@@ -370,7 +337,6 @@ const ActiveOrder = () => {
               <h3 className="text-sm font-semibold text-slate-800">
                 Customer Location &amp; Route
               </h3>
-
               <button
                 type="button"
                 onClick={() => setSharingLocation((v) => !v)}
@@ -383,7 +349,6 @@ const ActiveOrder = () => {
                 <Radio className="w-3.5 h-3.5" />
                 {sharingLocation ? 'Sharing Live GPS' : 'Share Live GPS'}
               </button>
-
             </div>
 
             <MapView
@@ -393,7 +358,6 @@ const ActiveOrder = () => {
               heightClass="h-64"
             />
           </div>
-
         )}
 
         <div className="pt-4 border-t border-slate-100">
@@ -409,7 +373,6 @@ const ActiveOrder = () => {
               <Navigation className="w-4 h-4" />
               Mark as Reached
             </button>
-
           )}
 
           {activeOrder.status === 'reached' && (
@@ -422,7 +385,6 @@ const ActiveOrder = () => {
               <Play className="w-4 h-4" />
               Start Service
             </button>
-
           )}
 
           {activeOrder.status === 'in_progress' && (
@@ -439,9 +401,7 @@ const ActiveOrder = () => {
                 <div>
                   <label className="block text-sm font-medium text-emerald-900 mb-1">
                     Final Amount Collected <span className="text-rose-600">*</span>
-
                   </label>
-
                   <input
                     type="number"
                     min="1"
@@ -459,9 +419,7 @@ const ActiveOrder = () => {
                 <div>
                   <label className="block text-sm font-medium text-emerald-900 mb-1">
                     Payment Method <span className="text-rose-600">*</span>
-
                   </label>
-
                   <select
                     value={completeForm.paymentMethod}
                     onChange={(e) =>
@@ -473,22 +431,16 @@ const ActiveOrder = () => {
                     className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white outline-none"
                   >
                     <option value="cash">Cash</option>
-
                     <option value="upi">UPI (Razorpay)</option>
-
                     <option value="card">Card</option>
-
                   </select>
-
                 </div>
-
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-emerald-900 mb-1">
                   Service Notes (Parts replaced / warranty info)
                 </label>
-
                 <textarea
                   rows={2}
                   value={completeForm.serviceNotes}
@@ -504,28 +456,14 @@ const ActiveOrder = () => {
               </div>
 
               {completeForm.paymentMethod === 'upi' ? (
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="flex-1 min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold shadow-sm"
-                  >
-                    <CreditCard className="w-4 h-4" />
-                    {submitting ? 'Opening Razorpay...' : 'Pay Now via Razorpay UPI'}
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={submitting}
-                    onClick={() => handleComplete(null, true)}
-                    className="flex-1 min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold shadow-sm"
-                  >
-                    <Send className="w-4 h-4" />
-                    Request Customer UPI Payment
-                  </button>
-
-                </div>
-
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold shadow-sm"
+                >
+                  <Send className="w-4 h-4" />
+                  {submitting ? 'Sending Request...' : 'Request UPI Payment'}
+                </button>
               ) : (
                 <button
                   type="submit"
@@ -534,31 +472,12 @@ const ActiveOrder = () => {
                 >
                   {submitting ? 'Completing...' : 'Complete Service'}
                 </button>
-
               )}
             </form>
-
           )}
         </div>
-
       </div>
-
-      <RazorpayUpiModal
-        session={razorpaySession}
-        onClose={() => setRazorpaySession(null)}
-        onSuccess={(updatedOrder) => {
-          setRazorpaySession(null);
-          toast.success('Razorpay UPI payment verified & service completed!');
-          setSharingLocation(false);
-          setCompleteForm({ amount: '', paymentMethod: 'cash', serviceNotes: '' });
-          setCompletedUpiOrder(updatedOrder || null);
-          loadActiveOrders();
-        }}
-        onError={(msg) => toast.error(msg)}
-      />
-
     </div>
-
   );
 };
 
